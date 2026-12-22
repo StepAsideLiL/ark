@@ -1,13 +1,22 @@
 /**
  * Core entry point for `@ark/editor`.
  *
- * Exposes the editor host, extension API, converters, rich surface and shared
- * types. CodeMirror lives behind the `@ark/editor/code` subpath and is loaded
- * lazily by the rich surface.
+ * Exposes only the host API and shared types consumed by applications.
+ * Internal modules (converter engines, format IO, extension resolution and
+ * the rich surface) are not re-exported from the root entry point.
  *
  * @module @ark/editor
  */
 
-export * from "./convert/index.ts";
-export * from "./core/index.ts";
-export * from "./rich/index.ts";
+export {
+  createEditor,
+  Editor,
+  EditorCommands,
+  type EditorChangeEvent,
+  type EditorErrorEvent,
+  type EditorModeChangeEvent,
+  type EditorSourceFormatChangeEvent,
+} from "./core/Editor.ts";
+export type { Root } from "./core/converters.ts";
+export type { DocumentValue, Mode, SourceFormat } from "./core/types.ts";
+export type { EditorStateSnapshot } from "./rich/RichSurface.ts";

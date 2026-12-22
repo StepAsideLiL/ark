@@ -7,13 +7,13 @@ Framework-agnostic editor library for ARK with rich-text (ProseMirror) and code 
 ```ts
 import "@ark/editor/style.css";
 
-import { createEditor, parseMarkdown } from "@ark/editor";
+import { createEditor } from "@ark/editor";
 import { starterKit } from "@ark/editor/extensions";
 
 const editor = createEditor({
   element: document.querySelector("#editor")!,
   extensions: starterKit(),
-  initial: { format: "mdast", value: parseMarkdown("# Hello\n\nStart typing.") },
+  initial: { format: "markdown", value: "# Hello\n\nStart typing." },
   mode: "rich",
   sourceFormat: "markdown",
 });
@@ -35,12 +35,12 @@ editor.destroy();
 
 ## Entry points
 
-| Entry point              | Contents                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `@ark/editor`            | Host API, extension API, converter engine, format IO, rich surface and types |
-| `@ark/editor/code`       | `CodeSurface`, `CodeBlockNodeView`, `codeBlockNodeView`                      |
-| `@ark/editor/extensions` | Starter extension factories and `starterKit()`                               |
-| `@ark/editor/style.css`  | Minimal plain CSS (no Tailwind required) themeable via CSS variables         |
+| Entry point              | Contents                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `@ark/editor`            | App-facing host API (`createEditor`, `Editor`, `EditorCommands`) and shared types |
+| `@ark/editor/code`       | `CodeSurface`, `CodeBlockNodeView`, `codeBlockNodeView`                           |
+| `@ark/editor/extensions` | Starter extension factories and `starterKit()`                                    |
+| `@ark/editor/style.css`  | Minimal plain CSS (no Tailwind required) themeable via CSS variables              |
 
 ## API overview
 
@@ -48,21 +48,19 @@ editor.destroy();
 - `Editor` — `mode`, `sourceFormat`, `setMode(mode)`, `setSourceFormat(format)`, `getValue("markdown" | "html" | "mdast")`, `setValue(DocumentValue)`, `getCommands()`, `getStateSnapshot()`, `setTheme(theme)`, `on(event, listener)`, `focus()`, `destroy()` (idempotent).
 - `EditorCommands` — `toggleMark(name, attrs?)`, `setBlockType(name, attrs?)`, `wrapInList(name, attrs?)`, `insertHorizontalRule()`, `undo()`, `redo()`, `executeCommand(name)`, `canExecute(command)`.
 - Events: `change`, `modeChange`, `sourceFormatChange`, `stateChange`, `error`, `warn`.
-- `defineExtension(definition)` / `resolveExtensions(extensions)` — schema nodes/marks, plugins, keymap, input rules, named commands, node views, and mdast converters. Extensions resolve by priority (descending) then name, with dependency/conflict validation.
-- `RichSurface` — `mount`, `getDocument`, `setDocument`, `getSelection`, `setSelection`, `getBlockSelection`, `setBlockSelection`, `onChange`, `onStateChange`, `getStateSnapshot`, command helpers, `focus`, `destroy`, plus accessibility attributes (`role="textbox"`, `aria-multiline`, `aria-label`).
 - `CodeSurface` — implements the common `EditorSurface` contract over source strings with format-aware language `Compartment`s, line wrapping, history, search, bracket matching, closing brackets, selection highlighting and light/dark themes.
-- Converters and IO — `parseMarkdown`, `stringifyMarkdown`, `parseHtml`, `stringifyHtml`, `parse`, `serialize`, `mdastToProseMirror`, `proseMirrorToMdast`. HTML import is sanitized with an explicit allowlist before becoming mdast.
+- Internal modules — extension authoring (`defineExtension`/`resolveExtensions`), converters and format IO (`parseMarkdown`, `stringifyMarkdown`, `parseHtml`, `stringifyHtml`, `parse`, `serialize`, `mdastToProseMirror`, `proseMirrorToMdast`) and `RichSurface` are package-internal and not re-exported from `@ark/editor`.
 
-All stateful pieces (`Editor`, `EditorCommands`, `RichSurface`, `CodeSurface`, `Extension`, `ResolvedExtensions`, converters, `EventEmitter`, NodeViews) are classes; the public factories keep a small functional surface.
+All stateful pieces (`Editor`, `EditorCommands`, `RichSurface`, `CodeSurface`, `Extension`, `ResolvedExtensions`, converters, `EventEmitter`, NodeViews) are classes; the public entry points keep a small functional surface (`createEditor`, `starterKit`, `xxxExtension(options?)`).
 
-## Extension authoring
+## Extension authoring (package-internal)
 
 An extension contributes any combination of `nodes`, `marks`, `plugins`, `keymap`, `inputRules`, `commands`, `toMdast`/`fromMdast` converters, and `nodeViews`.
 
 ```ts
 import type { Command } from "prosemirror-state";
 
-import { defineExtension } from "@ark/editor";
+import { defineExtension } from "../src/core/extension.ts";
 
 const clearFormatting: Command = (state, dispatch) => {
   const { from, to, empty } = state.selection;

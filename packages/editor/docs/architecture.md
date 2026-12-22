@@ -8,20 +8,20 @@ A framework-agnostic editor library with two modes over one canonical mdast docu
 
 ## Purpose
 
-`@ark/editor` owns editing surfaces, document conversion and extension contracts. React and app UI live only in `apps/playground`; host apps interact through `Editor`, `EditorSurface` and `EditorCommands`.
+`@ark/editor` owns editing surfaces, document conversion and extension contracts. React and app UI live only in `apps/playground`; host apps interact through `Editor` and `EditorCommands` (backed by the internal `EditorSurface` contract).
 
 ## Public entry points
 
 `package.json` exports four subpaths; workspace consumers import TypeScript source directly and `bun run build` emits matching ESM + declarations to `dist/`.
 
-| Subpath                  | Source                    | Responsibility                                                     |
-| ------------------------ | ------------------------- | ------------------------------------------------------------------ |
-| `@ark/editor`            | `src/index.ts`            | Host/editor API, extensions, converters, format IO, rich surface   |
-| `@ark/editor/code`       | `src/code/index.ts`       | `CodeSurface`, embedded `CodeBlockNodeView` and its CM integration |
-| `@ark/editor/extensions` | `src/extensions/index.ts` | Starter extension factories and `starterKit()`                     |
-| `@ark/editor/style.css`  | `src/rich/style.css`      | Themeable styles driven by CSS custom properties                   |
+| Subpath                  | Source                    | Responsibility                                                             |
+| ------------------------ | ------------------------- | -------------------------------------------------------------------------- |
+| `@ark/editor`            | `src/index.ts`            | App-facing host API (`createEditor`, `Editor`, `EditorCommands`) and types |
+| `@ark/editor/code`       | `src/code/index.ts`       | `CodeSurface`, embedded `CodeBlockNodeView` and its CM integration         |
+| `@ark/editor/extensions` | `src/extensions/index.ts` | Starter extension factories and `starterKit()`                             |
+| `@ark/editor/style.css`  | `src/rich/style.css`      | Themeable styles driven by CSS custom properties                           |
 
-Internal modules (`src/convert/*` classes, lazy NodeView helpers, event emitter) are not re-exported from the barrels.
+The root entry exposes only what apps consume; internal modules (extension authoring and resolution, converter engines, format IO, `RichSurface`, lazy NodeView helpers, event emitter) are not re-exported from it.
 
 ## Structure
 
@@ -57,7 +57,7 @@ src/
 
 ### OOP structure with small factories
 
-Stateful subsystems are classes with clear ownership and teardown: `Editor`, `EditorCommands`, `RichSurface`, `CodeSurface`, `CodeBlockNodeView`, `LazyCodeBlockNodeView`, `Extension`, `ResolvedExtensions`, `MdastToProseMirrorConverter`, `ProseMirrorToMdastConverter`, `EventEmitter`. The public entry points keep the documented factory surface (`createEditor`, `defineExtension`, `starterKit`, `xxxExtension(options?)`).
+Stateful subsystems are classes with clear ownership and teardown: `Editor`, `EditorCommands`, `RichSurface`, `CodeSurface`, `CodeBlockNodeView`, `LazyCodeBlockNodeView`, `Extension`, `ResolvedExtensions`, `MdastToProseMirrorConverter`, `ProseMirrorToMdastConverter`, `EventEmitter`. The public entry points keep small factories (`createEditor`, `starterKit`, `xxxExtension(options?)`); `defineExtension` is package-internal.
 
 ### Canonical mdast and extension converters
 

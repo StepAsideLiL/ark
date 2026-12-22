@@ -10,7 +10,7 @@
 
 ## Layout
 
-- `src/index.ts` is the core public entry point; `src/code/index.ts` is `@ark/editor/code`; `src/extensions/index.ts` is `@ark/editor/extensions`; `src/rich/style.css` is `@ark/editor/style.css`
+- `src/index.ts` is the core public entry point and exports only app-facing host API/types consumed by `apps/*`; `src/code/index.ts` is `@ark/editor/code`; `src/extensions/index.ts` is `@ark/editor/extensions`; `src/rich/style.css` is `@ark/editor/style.css`
 - `src/core/` holds host API (`Editor`, `createEditor`), extension contracts/resolver, event emitter and surface types
 - `src/convert/` holds markdown/HTML format IO (with HTML sanitization) and mdast <-> ProseMirror converter engines
 - `src/rich/` holds the ProseMirror surface, keymap helpers, lazy code-block NodeView and CSS
