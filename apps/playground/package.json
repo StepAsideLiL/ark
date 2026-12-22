@@ -1,0 +1,29 @@
+{
+  "name": "@ark/playground",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bun + React playground for the ARK editor package.",
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "dev": "cd ../.. && bun apps/playground/server.ts",
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ark/editor": "workspace:*",
+    "react": "catalog:playground",
+    "react-dom": "catalog:playground"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:testing",
+    "@types/react": "catalog:playground",
+    "@types/react-dom": "catalog:playground",
+    "bun-plugin-tailwind": "catalog:playground",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tailwindcss": "catalog:playground",
+    "typescript": "catalog:"
+  }
+}
