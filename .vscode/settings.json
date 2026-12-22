@@ -24,7 +24,7 @@
   "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
   "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
   "[jsonc]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
-  "[css]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+  "[tailwindcss]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
   "[scss]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
   "[markdown]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
   "[mdx]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
@@ -39,6 +39,9 @@
 
   // Tailwind CSS IntelliSense helpers.
   "tailwindCSS.classFunctions": ["clsx", "cn", "cva", "tw"],
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
 
   // Keep generated and dependency folders out of search and watchers.
   "search.exclude": {
