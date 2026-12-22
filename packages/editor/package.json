@@ -2,19 +2,67 @@
   "name": "@ark/editor",
   "version": "0.0.0",
   "private": true,
-  "description": "Editor for ARK",
+  "description": "Framework-agnostic editor library with rich-text and code modes.",
+  "files": [
+    "dist",
+    "src"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./code": "./src/code/index.ts",
+    "./extensions": "./src/extensions/index.ts",
+    "./style.css": "./src/rich/style.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
     "test": "bun test",
+    "test:watch": "bun test --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "catalog:editor",
+    "@codemirror/commands": "catalog:editor",
+    "@codemirror/lang-html": "catalog:editor",
+    "@codemirror/lang-markdown": "catalog:editor",
+    "@codemirror/language": "catalog:editor",
+    "@codemirror/language-data": "catalog:editor",
+    "@codemirror/search": "catalog:editor",
+    "@codemirror/state": "catalog:editor",
+    "@codemirror/view": "catalog:editor",
+    "mdast-util-to-string": "catalog:editor",
+    "prosemirror-commands": "catalog:editor",
+    "prosemirror-dropcursor": "catalog:editor",
+    "prosemirror-gapcursor": "catalog:editor",
+    "prosemirror-history": "catalog:editor",
+    "prosemirror-inputrules": "catalog:editor",
+    "prosemirror-keymap": "catalog:editor",
+    "prosemirror-model": "catalog:editor",
+    "prosemirror-schema-list": "catalog:editor",
+    "prosemirror-state": "catalog:editor",
+    "prosemirror-transform": "catalog:editor",
+    "prosemirror-view": "catalog:editor",
+    "rehype-parse": "catalog:editor",
+    "rehype-remark": "catalog:editor",
+    "rehype-sanitize": "catalog:editor",
+    "rehype-stringify": "catalog:editor",
+    "remark-gfm": "catalog:editor",
+    "remark-parse": "catalog:editor",
+    "remark-rehype": "catalog:editor",
+    "remark-stringify": "catalog:editor",
+    "unified": "catalog:editor",
+    "unist-util-visit": "catalog:editor"
   },
   "devDependencies": {
     "@types/bun": "catalog:testing",
+    "@types/jsdom": "catalog:testing",
+    "@types/mdast": "catalog:editor",
+    "jsdom": "catalog:testing",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"

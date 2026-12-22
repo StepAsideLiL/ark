@@ -1,13 +1,10 @@
-import { describe, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
 
-import { hello } from "../src/index.ts";
+import { createEditor, Editor, parseMarkdown, RichSurface } from "../src/index.ts";
 
-describe("hello", () => {
-  test("greets the given name", () => {
-    expect(hello("ARK")).toBe("Hello, ARK!");
-  });
-
-  test("greets the world by default", () => {
-    expect(hello()).toBe("Hello, world!");
-  });
+test("core entry point exports the public host and converter API", () => {
+  expect(typeof createEditor).toBe("function");
+  expect(typeof Editor).toBe("function");
+  expect(typeof RichSurface).toBe("function");
+  expect(typeof parseMarkdown).toBe("function");
 });

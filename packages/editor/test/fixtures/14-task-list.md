@@ -1,0 +1,5 @@
+- [ ] First task
+- [x] Done task
+- Normal item
+  - [x] Nested done task
+  - [ ] Nested open task

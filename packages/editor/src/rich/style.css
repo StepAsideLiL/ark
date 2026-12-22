@@ -1,0 +1,131 @@
+.ark-editor {
+  --ark-editor-bg: #ffffff;
+  --ark-editor-fg: #1f2328;
+  --ark-editor-muted: #59636e;
+  --ark-editor-border: #d0d7de;
+  --ark-editor-accent: #0969da;
+  --ark-editor-code-bg: #f6f8fa;
+  --ark-editor-selection: #b6d7ff;
+  --ark-editor-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ark-editor-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ark-editor-radius: 6px;
+
+  color: var(--ark-editor-fg);
+  background: var(--ark-editor-bg);
+  font-family: var(--ark-editor-font);
+  line-height: 1.6;
+}
+
+.ark-editor[data-theme="dark"],
+[data-theme="dark"] .ark-editor {
+  --ark-editor-bg: #0d1117;
+  --ark-editor-fg: #e6edf3;
+  --ark-editor-muted: #8d96a0;
+  --ark-editor-border: #30363d;
+  --ark-editor-accent: #4493f8;
+  --ark-editor-code-bg: #161b22;
+  --ark-editor-selection: #264f78;
+}
+
+.ark-editor .ProseMirror {
+  min-height: 12rem;
+  padding: 0.75rem 0.9rem;
+  outline: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.ark-editor .ProseMirror ::selection {
+  background: var(--ark-editor-selection);
+}
+
+.ark-editor .ProseMirror > * + * {
+  margin-top: 0.65em;
+}
+
+.ark-editor .ProseMirror h1,
+.ark-editor .ProseMirror h2,
+.ark-editor .ProseMirror h3,
+.ark-editor .ProseMirror h4,
+.ark-editor .ProseMirror h5,
+.ark-editor .ProseMirror h6 {
+  margin-bottom: 0.25em;
+  line-height: 1.25;
+}
+
+.ark-editor .ProseMirror blockquote {
+  margin-left: 0;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--ark-editor-border);
+  color: var(--ark-editor-muted);
+}
+
+.ark-editor .ProseMirror code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--ark-editor-code-bg);
+  font-family: var(--ark-editor-mono);
+  font-size: 0.9em;
+}
+
+.ark-editor .ProseMirror pre,
+.ark-editor .ark-code-block pre {
+  margin: 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  border-radius: var(--ark-editor-radius);
+  background: var(--ark-editor-code-bg);
+  font-family: var(--ark-editor-mono);
+  font-size: 0.9em;
+}
+
+.ark-editor .ProseMirror pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.ark-editor .ProseMirror a {
+  color: var(--ark-editor-accent);
+  text-decoration: underline;
+}
+
+.ark-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ark-editor-radius);
+}
+
+.ark-editor .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ark-editor .ProseMirror td,
+.ark-editor .ProseMirror th {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--ark-editor-border);
+}
+
+.ark-editor .ProseMirror hr {
+  border: 0;
+  border-top: 1px solid var(--ark-editor-border);
+  margin: 1rem 0;
+}
+
+.ark-editor .ProseMirror .ProseMirror-gapcursor::after {
+  border-top: 1px solid var(--ark-editor-fg);
+}
+
+.ark-editor .ark-unknown-block,
+.ark-editor .ark-unknown-inline {
+  color: var(--ark-editor-muted);
+  border: 1px dashed var(--ark-editor-border);
+  border-radius: 4px;
+  padding: 0 0.25em;
+}
+
+.ark-editor .ark-code-block .cm-editor {
+  border-radius: var(--ark-editor-radius);
+  overflow: hidden;
+}
