@@ -1,0 +1,38 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json", "oxlint.config.ts", "oxfmt.config.ts", "bun.lock"],
+  "globalEnv": ["CI", "NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.spec.ts", "!**/*.md"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "../../tsconfig.base.json"
+      ],
+      "outputs": []
+    },
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../oxlint.config.ts",
+        "../../oxfmt.config.ts",
+        "../../tsconfig.base.json"
+      ],
+      "outputs": []
+    },
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

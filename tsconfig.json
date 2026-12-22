@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"]
+  },
+  "include": ["oxlint.config.ts", "oxfmt.config.ts", ".opencode/scripts/**/*.ts"]
+}

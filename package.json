@@ -1,0 +1,42 @@
+{
+  "name": "ark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ARK is an agentic workspace for learning, coding and building.",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "oxfmt": "^0.84.0",
+      "oxlint": "^1.99.0",
+      "turbo": "^2.11.17",
+      "typescript": "^7.1.2"
+    },
+    "catalogs": {
+      "testing": {
+        "@types/bun": "^1.5.0"
+      }
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run build",
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:testing",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "bun@1.5.0"
+}

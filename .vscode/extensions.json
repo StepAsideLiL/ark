@@ -1,0 +1,22 @@
+{
+  "recommendations": [
+    // Linting (Oxlint) and formatting (Oxfmt)
+    "oxc.oxc-vscode",
+    // Tailwind CSS IntelliSense (class sorting is handled by Oxfmt)
+    "bradlc.vscode-tailwindcss",
+    // Bun runtime, test runner and lockfile support
+    "oven.bun-vscode",
+    // Respect .editorconfig
+    "editorconfig.editorconfig",
+    // Readable TypeScript errors
+    "yoavbls.pretty-ts-errors",
+    // YAML support for configs and workflows
+    "redhat.vscode-yaml"
+  ],
+  "unwantedRecommendations": [
+    // Oxc replaces these in this workspace
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "biomejs.biome"
+  ]
+}
