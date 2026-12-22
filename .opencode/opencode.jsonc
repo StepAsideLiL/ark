@@ -44,4 +44,13 @@
     { "action": "shell", "resource": "git push *", "effect": "ask" },
     { "action": "shell", "resource": "bun .opencode/scripts/create-package.ts*", "effect": "ask" },
   ],
+  "mcp": {
+    "servers": {
+      // Playwright browser automation tools for end-to-end testing.
+      "playwright": {
+        "type": "local",
+        "command": ["bunx", "@playwright/mcp@latest"],
+      },
+    },
+  },
 }
