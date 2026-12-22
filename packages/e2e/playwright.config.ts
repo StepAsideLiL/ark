@@ -1,5 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Node warns when both NO_COLOR and FORCE_COLOR are set in worker environments.
+if (process.env.NO_COLOR !== undefined) {
+  delete process.env.NO_COLOR;
+}
+
 const DEFAULT_PORT = 3000;
 
 function readPort(): number {
@@ -53,7 +58,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "bun run dev",
-    cwd: "../../apps/web",
+    cwd: "../../apps/playground",
     env: {
       ...toEnvRecord(process.env),
       PORT: String(port),

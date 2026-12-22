@@ -1,6 +1,6 @@
 # @ark/e2e
 
-End-to-end tests for ARK apps using [Playwright Test](https://playwright.dev/docs/intro). The package is private and tested against `apps/web` (`@ark/web`).
+End-to-end tests for ARK apps using [Playwright Test](https://playwright.dev/docs/intro). The package is private and tested against `apps/playground` (`@ark/playground`).
 
 ## Setup
 
@@ -13,35 +13,35 @@ Only Chromium is installed. Run the install command from `packages/e2e` (or any 
 
 ## Running tests
 
-| Command                           | Description                                          |
-| --------------------------------- | ---------------------------------------------------- |
-| `bun run test`                    | Run all e2e tests (from `packages/e2e`)              |
-| `bun run test:e2e`                | Run all e2e tests from the repo root (via Turborepo) |
-| `bun run test test/smoke.spec.ts` | Run one spec file                                    |
-| `bun run test:ui`                 | Open Playwright UI mode                              |
-| `bun run test:headed`             | Run tests in headed Chromium                         |
-| `bun run report`                  | Open the last HTML report                            |
-| `bun run typecheck`               | Typecheck config and tests                           |
-| `bun run lint`                    | Lint with Oxlint and format with Oxfmt               |
+| Command                            | Description                                          |
+| ---------------------------------- | ---------------------------------------------------- |
+| `bun run test`                     | Run all e2e tests (from `packages/e2e`)              |
+| `bun run test:e2e`                 | Run all e2e tests from the repo root (via Turborepo) |
+| `bun run test test/editor.spec.ts` | Run one spec file                                    |
+| `bun run test:ui`                  | Open Playwright UI mode                              |
+| `bun run test:headed`              | Run tests in headed Chromium                         |
+| `bun run report`                   | Open the last HTML report                            |
+| `bun run typecheck`                | Typecheck config and tests                           |
+| `bun run lint`                     | Lint with Oxlint and format with Oxfmt               |
 
-From a terminal inside `packages/e2e`, `bunx playwright test test/smoke.spec.ts` also runs a single spec.
+From a terminal inside `packages/e2e`, `bunx playwright test test/editor.spec.ts` also runs a single spec.
 
 ## How the app is started
 
 `playwright.config.ts` defines:
 
 - `baseURL` and `webServer.url` from one value: `E2E_BASE_URL` if set, otherwise `http://127.0.0.1:${E2E_PORT}` (`E2E_PORT` defaults to `3000`).
-- `webServer.command` runs `bun run dev` in `apps/web` with `PORT` set to the same port.
+- `webServer.command` runs `bun run dev` in `apps/playground` with `PORT` set to the same port; the playground runs a `Bun.serve` HTML-import server.
 - `reuseExistingServer` is `true` locally (so an already-running dev server is reused) and `false` on CI.
 - `retries` is `0` locally and `2` on CI. Locally the reporter is `list` + `html`; on CI it is `github` + `html`.
 
 Start the app manually when debugging:
 
 ```sh
-bun run --filter @ark/web dev
+bun run --filter @ark/playground dev
 ```
 
-Then run a spec with `bun run test test/smoke.spec.ts`; Playwright reuses the running server.
+Then run a spec with `bun run test test/editor.spec.ts`; Playwright reuses the running server.
 
 ## Writing tests
 
