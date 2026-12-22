@@ -27,7 +27,18 @@
     },
   },
   "watcher": {
-    "ignore": ["**/node_modules/**", "**/dist/**", "**/.turbo/**", "**/coverage/**", "bun.lock"],
+    "ignore": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.turbo/**",
+      "**/coverage/**",
+      "**/playwright-report/**",
+      "**/test-results/**",
+      "**/blob-report/**",
+      "**/playwright/.cache/**",
+      "**/.playwright-cli/**",
+      "bun.lock",
+    ],
   },
   "permissions": [{ "action": "shell", "resource": "git push *", "effect": "ask" }],
 }

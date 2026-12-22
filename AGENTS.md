@@ -7,6 +7,7 @@
 - Typecheck all: `bun run typecheck` · one package: `bun run --filter <pkg> typecheck`
 - Lint and format all: `bun run lint` · one package: `bun run --filter <pkg> lint`
 - Test all: `bun run test` · one package: `bun run --filter <pkg> test`
+- E2E tests (Playwright): `bun run test:e2e` — see `packages/e2e/AGENTS.md`
 - Unified check (typecheck → lint → test → build): `bun run check` — run this before finishing any task
 - Create a package (OpenCode): `/create-package <package-name> <package-description>`
 - Create a package (terminal): `bun .opencode/scripts/create-package.ts <package-name> <package-description>`

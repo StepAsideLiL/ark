@@ -1,0 +1,23 @@
+{
+  "name": "@ark/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-end tests for ARK apps using Playwright Test.",
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "report": "playwright show-report",
+    "test": "playwright test",
+    "test:e2e": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:testing",
+    "@types/bun": "catalog:testing",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}
