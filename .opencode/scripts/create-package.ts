@@ -112,7 +112,7 @@ const tsconfigJson = {
   compilerOptions: {
     types: ["bun"],
   },
-  include: ["src", "oxlint.config.ts", "oxfmt.config.ts"],
+  include: ["src", "test", "oxlint.config.ts", "oxfmt.config.ts"],
 };
 
 const tsconfigBuildJson = {
@@ -126,7 +126,7 @@ const tsconfigBuildJson = {
     sourceMap: true,
   },
   include: ["src"],
-  exclude: ["src/**/*.test.ts", "src/**/*.spec.ts"],
+  exclude: ["test"],
 };
 
 const indexTs = `/**
@@ -142,7 +142,7 @@ export function hello(name = "world"): string {
 
 const indexTestTs = `import { describe, expect, test } from "bun:test";
 
-import { hello } from "./index.ts";
+import { hello } from "../src/index.ts";
 
 describe("hello", () => {
   test("greets the given name", () => {
@@ -186,7 +186,7 @@ const agentsMd = `# AGENTS.md
 ## Layout
 
 - \`src/index.ts\` is the public entry point; everything exported here is public API
-- \`src/*.test.ts\` holds Bun tests (\`bun:test\`)
+- \`src/\` holds production code only; \`test/*.test.ts\` holds Bun tests (\`bun:test\`)
 - \`docs/architecture.md\` explains this package's design and public API
 - \`tsconfig.json\` typechecks the package; \`tsconfig.build.json\` emits \`dist/\`
 - \`oxlint.config.ts\` and \`oxfmt.config.ts\` extend the shared root configs
@@ -197,6 +197,8 @@ const agentsMd = `# AGENTS.md
 - Import other workspace packages only through their public entry point
 - Dependencies flow apps → packages; this package must not import from \`apps/*\`
 - Use \`catalog:\` versions for shared dependencies; ask before adding new dependencies or catalog entries
+- Never create new packages or apps without an explicit user message or command
+- Put tests in \`test/*.test.ts\`, never in \`src/\`
 - Don't edit \`dist/\`, \`node_modules/\` or other generated files; change \`src/\` instead
 - Keep this \`AGENTS.md\` to the \`Commands\`, \`Layout\` and \`Rules\` sections
 - Update \`README.md\` and \`docs/architecture.md\` when the public API changes
@@ -255,14 +257,16 @@ Consumers import only \`${packageName}\`; deep imports into \`src/\` are not par
 ## Structure
 
 - \`src/index.ts\` — public entry point (replace the placeholder \`hello\` function)
-- \`src/index.test.ts\` — Bun tests
+- \`src/\` — production code only
+- \`test/index.test.ts\` — Bun tests
 - \`docs/\` — package documentation
-- \`tsconfig.build.json\` — emits \`dist/\` when running \`bun run build\`
+- \`tsconfig.build.json\` — emits \`dist/\` from \`src/\` when running \`bun run build\`
 
 ## Design decisions
 
 - Exports TypeScript source directly so Bun and TypeScript consume \`src/index.ts\` without a build step.
 - \`build\` emits \`dist/\` for packaging and verification, but workspace consumers never import from \`dist/\`.
+- Tests live in \`test/\`, separate from production code in \`src/\`; \`tsconfig.json\` typechecks both, while \`tsconfig.build.json\` compiles only \`src/\`.
 - Tests use Bun's built-in test runner; no test framework dependency is required.
 - Tooling versions come from the root Bun catalogs (\`catalog:\` and \`catalog:testing\`).
 - \`oxlint.config.ts\` and \`oxfmt.config.ts\` spread the root configs so package rules stay in sync with the monorepo.
@@ -278,7 +282,7 @@ const files: Array<[string, string]> = [
   ["tsconfig.build.json", json(tsconfigBuildJson)],
   ["docs/architecture.md", architectureMd],
   ["src/index.ts", indexTs],
-  ["src/index.test.ts", indexTestTs],
+  ["test/index.test.ts", indexTestTs],
 ];
 
 for (const [relativePath, content] of files) {
@@ -297,6 +301,6 @@ for (const [relativePath] of files) {
 }
 console.log(`\nNext steps:`);
 console.log(
-  `  1. Implement the package in ${packagePath}/src/index.ts and update its tests and docs.`,
+  `  1. Implement the package in ${packagePath}/src/index.ts and update its tests in ${packagePath}/test/ and docs.`,
 );
 console.log(`  2. Run "bun run check" from the repository root.`);

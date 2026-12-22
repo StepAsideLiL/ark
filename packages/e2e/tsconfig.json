@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["bun"]
   },
-  "include": ["playwright.config.ts", "tests", "oxlint.config.ts", "oxfmt.config.ts"]
+  "include": ["playwright.config.ts", "test", "oxlint.config.ts", "oxfmt.config.ts"]
 }

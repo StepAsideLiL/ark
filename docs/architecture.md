@@ -115,7 +115,12 @@ TypeScript config files for Oxlint and Oxfmt are executed by Node.js, which is w
 
 ### Testing
 
-Tests use Bun's built-in test runner (`bun:test`). Test files live next to the code as `src/*.test.ts` and are typechecked and linted like other source files. No test framework dependency is needed.
+Tests live in a top-level `test/` directory in each workspace, never in `src/`:
+
+- `test/*.test.ts` — unit tests run by Bun's built-in test runner (`bun:test`).
+- `test/*.spec.ts` — end-to-end specs run by Playwright in `packages/e2e`.
+
+`src/` holds production code only. Each workspace's `tsconfig.json` includes `test/`, so tests are typechecked and linted like source files, while `tsconfig.build.json` compiles only `src/` into `dist/`. No unit test framework dependency is needed.
 
 ### OpenCode
 
@@ -158,8 +163,9 @@ Every package under `packages/*` (and apps, by convention) has:
 ├── oxlint.config.ts      # spreads root oxlint config
 ├── oxfmt.config.ts       # spreads root oxfmt config
 ├── docs/architecture.md  # package design and decisions
-└── src/
-    ├── index.ts          # public entry point
+├── src/                  # production code
+│   └── index.ts          # public entry point
+└── test/                 # tests (never inside src/)
     └── index.test.ts     # Bun tests
 ```
 
@@ -174,8 +180,10 @@ Required package scripts:
 
 ## Extending the workspace
 
-- **New package:** run `/create-package` in OpenCode or `bun .opencode/scripts/create-package.ts <name> <description>`, then `bun run check`.
-- **New app:** create `apps/<name>` with the same conventions, an `AGENTS.md`, and scripts for `build`, `typecheck`, `lint` and `test`. Apps depend on packages, never the reverse.
+Packages and apps are created only on explicit instruction. Agents must not run the generator or add anything under `packages/*` or `apps/*` on their own initiative, and must not scaffold placeholder workspaces (for example, to make a failing check pass); report the missing workspace and ask instead. `/create-package` (or the equivalent generator command invoked by the user) is the sanctioned path for a new package.
+
+- **New package:** the user invokes `/create-package` in OpenCode or runs `bun .opencode/scripts/create-package.ts <name> <description>`, then `bun run check`.
+- **New app:** only when the user explicitly requests one, create `apps/<name>` with the same conventions, an `AGENTS.md`, and scripts for `build`, `typecheck`, `lint` and `test`. Apps depend on packages, never the reverse.
 - **New dependency:** ask first, then either add it to a catalog in the root `package.json` (`bun add --catalog`) or, for a single-consumer dependency, add the exact range to that package.
 - **New shared tool:** add its version to the default catalog and its config to the root, then have package configs extend it.
 

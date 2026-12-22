@@ -3,7 +3,7 @@
 ## Commands
 
 - All e2e tests: `bun run test` (from `packages/e2e`) or `bun run test:e2e` (from repo root)
-- One spec: `bunx playwright test tests/smoke.spec.ts`
+- One spec: `bunx playwright test test/smoke.spec.ts`
 - UI mode: `bun run test:ui` · Headed: `bun run test:headed`
 - Open last HTML report: `bun run report`
 - Typecheck/lint: `bun run typecheck` · `bun run lint`
@@ -12,7 +12,7 @@
 ## Layout
 
 - `playwright.config.ts` — single chromium project; `webServer` starts `apps/web` (`bun run dev`) and reuses an existing server locally
-- `tests/*.spec.ts` — Playwright specs; `tests/smoke.spec.ts` covers the `apps/web` home page
+- `test/*.spec.ts` — Playwright specs; `test/smoke.spec.ts` covers the `apps/web` home page
 - `E2E_PORT` (default `3000`) and `E2E_BASE_URL` configure the target; `baseURL` and `webServer.url` share one value
 - Artifacts: `playwright-report/` (HTML), `test-results/` (traces, screenshots); both are gitignored
 

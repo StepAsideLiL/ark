@@ -40,5 +40,8 @@
       "bun.lock",
     ],
   },
-  "permissions": [{ "action": "shell", "resource": "git push *", "effect": "ask" }],
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "bun .opencode/scripts/create-package.ts*", "effect": "ask" },
+  ],
 }

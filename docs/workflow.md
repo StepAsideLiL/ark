@@ -32,6 +32,8 @@ Run these from the repository root.
 
 Inside a package directory you can also run its scripts directly, for example `bun run test`.
 
+Workspace tests live in each workspace's `test/` directory, never in `src/`: unit tests as `test/*.test.ts` (run by `bun test`) and Playwright specs as `test/*.spec.ts` in `packages/e2e`.
+
 ### What `lint` does
 
 1. `oxlint --fix` applies safe automatic lint fixes.
@@ -42,6 +44,8 @@ Inside a package directory you can also run its scripts directly, for example `b
 Do not reorder or shorten this script. If lint fails after the fix pass, fix the reported files by hand and run `bun run lint` again.
 
 ## Creating a package
+
+Only create a package when the user explicitly asks for it or invokes `/create-package` (or the generator command) themselves. Never create a package or app on your own initiative, and never scaffold a placeholder workspace to make a failing check pass — report the blocker and ask instead.
 
 ### With OpenCode
 
@@ -64,8 +68,8 @@ The generator:
    - `AGENTS.md` (Commands, Layout, Rules)
    - `package.json` with `typecheck`, `lint`, `test` and `build` scripts and catalog-based devDependencies
    - `oxlint.config.ts` and `oxfmt.config.ts` that spread the root configs
-   - `README.md`, `docs/architecture.md`, `src/index.ts` and `src/index.test.ts`
-   - `tsconfig.json` and `tsconfig.build.json`
+   - `README.md`, `docs/architecture.md`, `src/index.ts` and `test/index.test.ts`
+   - `tsconfig.json` (includes `src` and `test`) and `tsconfig.build.json` (compiles only `src`)
 3. Formats the new files with Oxfmt.
 4. Runs `bun install` so the new workspace is linked and `bun.lock` is updated.
 
@@ -73,7 +77,7 @@ The OpenCode command then runs `bun run check` to verify the new package.
 
 ### After generating
 
-1. Replace the placeholder `hello` function and test in `src/` with real code.
+1. Replace the placeholder `hello` function in `src/` and its test in `test/` with real code.
 2. Update `README.md` and `docs/architecture.md` to describe the public API.
 3. Run `bun run check`.
 4. Commit with `/commit` or a Conventional Commit.
@@ -172,6 +176,8 @@ See [`docs/commit-conventions.md`](./commit-conventions.md) for the full rules. 
 
 1. `bun run check` passes.
 2. New public API is exported from `src/index.ts` and documented in the package `README.md`.
-3. Package `AGENTS.md` is updated if commands, layout or rules changed.
-4. Dependencies follow catalog and direction rules.
-5. Changes are grouped into one or more logical Conventional Commits.
+3. Tests live in `test/` (never in `src/`) and cover the change.
+4. Package `AGENTS.md` is updated if commands, layout or rules changed.
+5. Dependencies follow catalog and direction rules.
+6. No package or app was created without an explicit user request or `/create-package` command.
+7. Changes are grouped into one or more logical Conventional Commits.
