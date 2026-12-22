@@ -34,6 +34,7 @@ ark/
 ├── README.md
 ├── package.json           # workspaces, catalogs, scripts, root devDependencies
 ├── turbo.json             # Turborepo task graph
+├── bunfig.toml            # Bun config (Tailwind plugin for static dev routes)
 ├── tsconfig.base.json     # shared compiler options
 ├── tsconfig.json          # root tool configs + .opencode/scripts
 ├── oxlint.config.ts       # shared lint rules
@@ -59,7 +60,8 @@ The root `package.json` lists workspaces under `workspaces.packages`:
 ```
 
 - The **default catalog** (`catalog`) holds shared tooling: TypeScript, Oxlint, Oxfmt and Turborepo.
-- The **named catalog** (`testing`) holds test-runtime types (`@types/bun`, which provides the types for `bun:test` and the Bun API).
+- The **named catalog** (`testing`) holds test-runtime packages (`@types/bun`, Playwright, jsdom and its types).
+- Named catalogs `editor` (ProseMirror, CodeMirror, unified/remark/rehype) and `playground` (React, Tailwind CSS and types) hold feature dependencies used by `@ark/editor` and `apps/playground`.
 - Workspace packages reference catalog entries with `"catalog:"` or `"catalog:<name>"` instead of hard-coded versions.
 - `bun add --catalog <pkg>` (or `--catalog=testing`) adds a package to the catalog and writes the catalog reference to the current workspace package.
 
@@ -113,6 +115,16 @@ Bun executes TypeScript natively and TypeScript resolves the source through the 
 
 TypeScript config files for Oxlint and Oxfmt are executed by Node.js, which is why the repo requires Node 22.18+ in addition to Bun. Bun runs the package scripts and the generator.
 
+### Styling
+
+Use **Tailwind CSS** for application and playground UI styling.
+
+- Tailwind is CSS-first (v4): configure tokens and `@import "tailwindcss";` in the app’s CSS entry (`src/styles.css`) and use utility classes in components. Do not add `tailwind.config.js` unless a feature genuinely needs it.
+- Bun’s Tailwind plugin (`bun-plugin-tailwind`) is the bundler integration: the root `bunfig.toml` enables it under `[serve.static] plugins = ["bun-plugin-tailwind"]` for Bun dev servers (which run from the repo root so workspace files are watched), and app build scripts pass it to `Bun.build({ plugins: [tailwindPlugin] })` (see `apps/playground/build.ts`).
+- Keep custom CSS minimal: theme tokens via CSS custom properties (including `data-theme="dark"` overrides) and third-party/library integration styles. Prefer Tailwind utilities over component stylesheets.
+- Shared packages stay framework-agnostic: `@ark/editor/style.css` is plain CSS driven by CSS custom properties and must not use Tailwind directives, so consumers can use the library with or without Tailwind.
+- Playground dependencies (`tailwindcss`, `bun-plugin-tailwind`) live in the `playground` catalog; add Tailwind tooling to the relevant app’s catalog reference rather than hard-coding versions.
+
 ### Testing
 
 Tests live in a top-level `test/` directory in each workspace, never in `src/`:
@@ -139,7 +151,7 @@ Helper logic lives in `.opencode/scripts/` so commands stay short and determinis
 
 ### VS Code
 
-`.vscode/settings.json` makes `oxc.oxc-vscode` the default formatter, formats on save in `file` mode, runs Oxlint fixes on save and disables Prettier and ESLint. `oxc.configPath` / `oxc.fmt.configPath` are deliberately **not** set: leaving them unset keeps nested config discovery working for packages. `.vscode/extensions.json` recommends the Oxc, Tailwind CSS, Bun, EditorConfig and supporting extensions, and marks Prettier/ESLint/Biome as unwanted.
+`.vscode/settings.json` makes `oxc.oxc-vscode` the default formatter, formats on save in `file` mode, runs Oxlint fixes on save and disables Prettier and ESLint. CSS files are associated with the `tailwindcss` language mode (with Oxc as the `[tailwindcss]` formatter) for Tailwind CSS IntelliSense. `oxc.configPath` / `oxc.fmt.configPath` are deliberately **not** set: leaving them unset keeps nested config discovery working for packages. `.vscode/extensions.json` recommends the Oxc, Tailwind CSS, Bun, EditorConfig and supporting extensions, and marks Prettier/ESLint/Biome as unwanted.
 
 ## Dependency rules
 
@@ -189,6 +201,6 @@ Packages and apps are created only on explicit instruction. Agents must not run 
 
 ## Non-goals and open decisions
 
-- No bundler is configured yet. Apps should add one (for example Vite or `bun build`) when they need browser bundling.
+- Browser bundling uses Bun's built-in HTML bundler and dev server (`Bun.serve` HTML imports plus `bun build`), as demonstrated by `apps/playground`. Other apps can follow the same approach when they need browser bundling.
 - Packages are private and consume source directly. If a package must be published, switch its `exports` to `dist/` and add publishing configuration, while keeping Turbo's `build` dependency.
 - No CI workflow is committed yet; the intended CI entry point is `bun install --frozen-lockfile && bun run check`.

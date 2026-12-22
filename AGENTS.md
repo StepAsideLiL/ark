@@ -19,7 +19,7 @@
 - Dependencies flow apps → packages; packages must not import from apps
 - `docs/*` detailed guides: `docs/architecture.md`, `docs/workflow.md`, `docs/commit-conventions.md`
 - `packages/<name>/` layout: `src/` (production code, public entry `src/index.ts`), `test/` (`test/*.test.ts`), `docs/`, `AGENTS.md`, `package.json`, `tsconfig.json`, `tsconfig.build.json`, `oxlint.config.ts`, `oxfmt.config.ts`, `README.md`
-- Root configs: `package.json` (workspaces + catalogs + scripts), `tsconfig.base.json`, `tsconfig.json` (typechecks the tool configs and `.opencode/scripts/**/*.ts`), `turbo.json`, `oxlint.config.ts`, `oxfmt.config.ts`
+- Root configs: `package.json` (workspaces + catalogs + scripts), `bunfig.toml` (Bun dev server Tailwind plugin), `tsconfig.base.json`, `tsconfig.json` (typechecks the tool configs and `.opencode/scripts/**/*.ts`), `turbo.json`, `oxlint.config.ts`, `oxfmt.config.ts`
 - `.opencode/` OpenCode project config, commands (`commands/*.md`) and helper scripts (`scripts/*.ts`)
 - `.vscode/` shared editor settings and recommended extensions
 - `apps/<name>/AGENTS.md` and `packages/<name>/AGENTS.md` hold component-specific guidance
@@ -35,6 +35,7 @@
 - Every package keeps an `AGENTS.md` with exactly the `Commands`, `Layout` and `Rules` sections
 - Every package defines `typecheck`, `lint`, `test` (and `build`) scripts; `lint` must be `oxlint --fix && oxfmt --write && oxlint && oxfmt --check`
 - Use Oxlint for linting and Oxfmt for formatting; don't add Prettier or ESLint
+- Use Tailwind CSS utilities for app/playground styling via `bun-plugin-tailwind`; keep library package CSS framework-agnostic (see `docs/architecture.md`)
 - Put unit tests in `test/*.test.ts` (Bun's `bun:test`) and Playwright specs in `test/*.spec.ts`; keep `src/` production-only
 - Use Conventional Commits (see `docs/commit-conventions.md`)
 - Run `bun run check` before finishing a change, or say why it could not be run
