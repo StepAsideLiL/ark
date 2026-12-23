@@ -201,7 +201,7 @@ const agentsMd = `# AGENTS.md
 - Put tests in \`test/*.test.ts\`, never in \`src/\`
 - Don't edit \`dist/\`, \`node_modules/\` or other generated files; change \`src/\` instead
 - Keep this \`AGENTS.md\` to the \`Commands\`, \`Layout\` and \`Rules\` sections
-- Update \`README.md\` and \`docs/architecture.md\` when the public API changes
+- Update \`docs/architecture.md\` and TSDoc when the public API changes
 - Run \`bun run check\` from the repo root before finishing
 - See \`docs/architecture.md\` for design decisions and the root \`docs/workflow.md\` for workflows
 `;
@@ -209,27 +209,6 @@ const agentsMd = `# AGENTS.md
 const readmeMd = `# ${packageName}
 
 ${description}
-
-## Usage
-
-\`\`\`ts
-import { hello } from "${packageName}";
-
-hello("ARK");
-\`\`\`
-
-## Scripts
-
-| Script           | Description                                         |
-| ---------------- | --------------------------------------------------- |
-| \`bun run typecheck\` | Typecheck the package with TypeScript             |
-| \`bun run lint\`      | Lint with Oxlint and format with Oxfmt            |
-| \`bun run test\`      | Run the Bun test suite                            |
-| \`bun run build\`     | Emit JavaScript and declarations to \`dist/\`       |
-
-## Documentation
-
-See [\`docs/architecture.md\`](./docs/architecture.md) for the package design.
 `;
 
 const architectureMd = `# ${packageName} architecture
