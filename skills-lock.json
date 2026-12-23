@@ -7,6 +7,13 @@
       "source": "joe-bell/cva",
       "sourceType": "github"
     },
+    "skill-creator": {
+      "commit": "0e1893d47fe889fdf0e31c567e81675104aaab00",
+      "computedHash": "5f2e0eaf04da49c61a0eb35f3e1584a5a67555d330f6fa4bdd62bd887310068a",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "source": "vercel-labs/json-render",
+      "sourceType": "github"
+    },
     "ui-sdk": {
       "commit": "616d49c422a92620c785897853298b793566b4ad",
       "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
