@@ -4,11 +4,21 @@ Bun + React playground for `@ark/editor`, composed from `@ark/ui` components and
 
 ## Usage
 
+From `apps/playground`:
+
 ```sh
 bun run dev
 ```
 
-Open the printed local URL to exercise rich mode, code mode, markdown/HTML source switching, themes, the toolbar and live markdown/HTML/mdast output.
+Or start it from the repository root:
+
+```sh
+bun run dev
+# or
+bun apps/playground/server.ts
+```
+
+Open the printed local URL to exercise rich mode, code mode, markdown/HTML source switching, themes, the toolbar and live markdown/HTML/mdast output. On Windows, stop the server from the terminal that launched `bun run dev` / `bun apps/playground/server.ts`; `bun run --filter @ark/playground dev` can leave the child server running because of Bun's Windows filter runner behavior.
 
 ## Scripts
 

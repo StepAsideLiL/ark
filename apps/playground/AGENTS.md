@@ -2,7 +2,7 @@
 
 ## Commands
 
-- Dev server: `bun run dev` (`bun apps/playground/server.ts` from repo root so workspace files are watched) · from repo root: `bun run --filter @ark/playground dev`
+- Dev server: `bun run dev` (`bun --cwd ../.. apps/playground/server.ts` so workspace files are watched from the repo root) · from repo root: `bun run dev` or `bun apps/playground/server.ts` (avoid `bun run --filter @ark/playground dev` on Windows: Bun's filter runner can leave the server alive after Ctrl+C)
 - Build: `bun run build` (`bun build.ts`, Bun.build + Tailwind plugin) · from repo root: `bun run --filter @ark/playground build`
 - Typecheck: `bun run typecheck` · from repo root: `bun run --filter @ark/playground typecheck`
 - Lint and format: `bun run lint` · from repo root: `bun run --filter @ark/playground lint`
@@ -11,7 +11,7 @@
 
 ## Layout
 
-- `server.ts` starts `Bun.serve` with an HTML import of `index.html` on `127.0.0.1` using `PORT` (default `3000`)
+- `server.ts` starts `Bun.serve` with an HTML import of `index.html` on `127.0.0.1` using `PORT` (default `3000`); it stops on `SIGINT`/`SIGTERM`/`SIGHUP`/`SIGBREAK`, restores Windows console Ctrl+C delivery, handles Ctrl+C/Ctrl+X stdin bytes (raw mode in a TTY) and exits if its parent runner process disappears
 - `index.html` is the Bun HTML entry point; `src/main.tsx` imports `@ark/ui/react/style/global.css` and mounts the React app in `StrictMode`
 - `build.ts` builds `index.html` into `dist/` with `Bun.build` and the Tailwind plugin; Tailwind config is CSS-first (no `tailwind.config`) and lives in `@ark/ui`
 - `src/App.tsx` owns UI state, toolbar, output tabs and sample picker by composing `@ark/ui` components

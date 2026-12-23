@@ -3,6 +3,7 @@
 ## Commands
 
 - Install: `bun install`
+- Playground dev server: `bun run dev` (or `bun apps/playground/server.ts`) · avoid `bun run --filter @ark/playground dev` on Windows because Bun's filter runner can leave the child server alive after Ctrl+C
 - Build all: `bun run build` · one package: `bun run --filter <pkg> build`
 - Typecheck all: `bun run typecheck` · one package: `bun run --filter <pkg> typecheck`
 - Lint and format all: `bun run lint` · one package: `bun run --filter <pkg> lint`
