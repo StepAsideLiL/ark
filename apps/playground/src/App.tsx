@@ -6,11 +6,17 @@ import type {
   Mode,
   SourceFormat,
 } from "@ark/editor";
-import type { ReactNode } from "react";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Editor as ArkEditor } from "@ark/ui/react/components/editor";
+import { useTheme } from "@ark/ui/react/hooks/use-theme";
+import { Button } from "@ark/ui/react/ui/button";
+import { SegmentedControl } from "@ark/ui/react/ui/segmented-control";
+import { Select } from "@ark/ui/react/ui/select";
+import { Tabs } from "@ark/ui/react/ui/tabs";
+import { Toggle } from "@ark/ui/react/ui/toggle";
+import { Toolbar } from "@ark/ui/react/ui/toolbar";
+import { useCallback, useRef, useState } from "react";
 
-import { EditorHost } from "./EditorHost";
 import { formatMdast } from "./output";
 import { defaultSample, samples } from "./samples";
 
@@ -28,55 +34,14 @@ const tabs: Array<{ id: PanelTab; label: string }> = [
   { id: "mdast", label: "mdast JSON" },
 ];
 
-interface ToolbarButtonProps {
-  label: string;
-  onClick: () => void;
-  active?: boolean;
-  disabled?: boolean;
-  children: ReactNode;
-}
-
-function ToolbarButton({
-  label,
-  onClick,
-  active = false,
-  disabled = false,
-  children,
-}: ToolbarButtonProps) {
-  return (
-    <button
-      type="button"
-      className={`cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-        active
-          ? "border-accent bg-accent-soft text-page-fg"
-          : "hover:border-card-border hover:bg-card border-transparent"
-      }`}
-      aria-label={label}
-      aria-pressed={active}
-      disabled={disabled}
-      title={label}
-      onClick={onClick}
-      onMouseDown={(event) => {
-        event.preventDefault();
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
-function segmentClass(isActive: boolean): string {
-  return `cursor-pointer px-3 py-1.5 text-sm transition-colors ${
-    isActive ? "bg-accent text-white" : "hover:bg-accent-soft"
-  }`;
-}
+const sampleItems = samples.map((sample) => ({ value: sample.id, label: sample.label }));
 
 export function App() {
+  const { theme, toggleTheme } = useTheme();
   const [editor, setEditor] = useState<Editor | null>(null);
   const editorRef = useRef<Editor | null>(null);
   const [mode, setMode] = useState<Mode>("rich");
   const [sourceFormat, setSourceFormat] = useState<SourceFormat>("markdown");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [snapshot, setSnapshot] = useState<EditorStateSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<PanelTab>("markdown");
@@ -155,11 +120,6 @@ export function App() {
     [refreshOutputs],
   );
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    editorRef.current?.setTheme(theme);
-  }, [theme, editor]);
-
   const handleModeClick = async (target: Mode) => {
     const instance = editorRef.current;
     if (!instance) {
@@ -237,217 +197,210 @@ export function App() {
     );
   };
 
+  const handleModeSelection = (value: string | null) => {
+    if (value === "rich" || value === "code") {
+      void handleModeClick(value);
+    }
+  };
+
+  const handleFormatSelection = (value: string | null) => {
+    if (value === "markdown" || value === "html") {
+      void handleFormatClick(value);
+    }
+  };
+
+  const handleSampleSelection = (value: string | null) => {
+    if (value) {
+      handleSampleChange(value);
+    }
+  };
+
+  const handleTabSelection = (value: string | null) => {
+    if (value === "markdown" || value === "html" || value === "mdast") {
+      setTab(value);
+    }
+  };
+
+  const outputFor = (panel: PanelTab): string => {
+    if (panel === "markdown") {
+      return outputs.markdown;
+    }
+    if (panel === "html") {
+      return outputs.html;
+    }
+    return outputs.mdast;
+  };
+
   return (
-    <div className="flex min-h-screen flex-col gap-3 p-4">
+    <div className="bg-background text-foreground flex min-h-screen flex-col gap-3 p-4">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="m-0 text-xl font-semibold">ARK Playground</h1>
-          <p className="text-muted mt-1 text-sm">
+          <p className="text-muted-foreground mt-1 text-sm">
             Rich text, markdown and HTML over one mdast document.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="border-card-border bg-card inline-flex overflow-hidden rounded-lg border"
-            role="group"
+          <SegmentedControl.Root
             aria-label="Editing mode"
+            value={mode}
+            onValueChange={handleModeSelection}
           >
-            <button
-              type="button"
-              aria-pressed={mode === "rich"}
-              className={segmentClass(mode === "rich")}
-              onClick={() => void handleModeClick("rich")}
-            >
-              Rich
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "code"}
-              className={segmentClass(mode === "code")}
-              onClick={() => void handleModeClick("code")}
-            >
-              Code
-            </button>
-          </div>
+            <SegmentedControl.Indicator />
+            <SegmentedControl.Item value="rich">Rich</SegmentedControl.Item>
+            <SegmentedControl.Item value="code">Code</SegmentedControl.Item>
+          </SegmentedControl.Root>
           {mode === "code" && (
-            <div
-              className="border-card-border bg-card inline-flex overflow-hidden rounded-lg border"
-              role="group"
+            <SegmentedControl.Root
               aria-label="Source format"
+              value={sourceFormat}
+              onValueChange={handleFormatSelection}
             >
-              <button
-                type="button"
-                aria-pressed={sourceFormat === "markdown"}
-                className={segmentClass(sourceFormat === "markdown")}
-                onClick={() => void handleFormatClick("markdown")}
-              >
-                Markdown
-              </button>
-              <button
-                type="button"
-                aria-pressed={sourceFormat === "html"}
-                className={segmentClass(sourceFormat === "html")}
-                onClick={() => void handleFormatClick("html")}
-              >
-                HTML
-              </button>
-            </div>
+              <SegmentedControl.Indicator />
+              <SegmentedControl.Item value="markdown">Markdown</SegmentedControl.Item>
+              <SegmentedControl.Item value="html">HTML</SegmentedControl.Item>
+            </SegmentedControl.Root>
           )}
-          <button
-            type="button"
-            className="border-card-border bg-card hover:bg-code cursor-pointer rounded-lg border px-3 py-1.5 text-sm"
-            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-            onClick={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
-          >
-            {theme === "light" ? "Dark" : "Light"}
-          </button>
+          <Button variant="outline" onClick={toggleTheme}>
+            {theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+          </Button>
         </div>
       </header>
 
       {error && (
         <div
-          className="flex items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
+          className="border-destructive/40 bg-destructive/10 text-foreground flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm"
           role="alert"
         >
           <span>{error}</span>
-          <button
-            type="button"
-            className="cursor-pointer rounded-md border border-red-400 px-2 py-1 text-xs dark:border-red-700"
-            onClick={() => setError(null)}
-          >
+          <Button variant="outline" size="sm" onClick={() => setError(null)}>
             Dismiss
-          </button>
+          </Button>
         </div>
       )}
 
       <main className="grid min-h-0 flex-1 gap-3.5 md:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
         <section
-          className="border-card-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border"
+          className="border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border"
           aria-label="Editor"
         >
-          <div
-            className="border-card-border bg-code flex flex-wrap items-center gap-1 border-b p-1.5"
-            role="toolbar"
-            aria-label="Formatting toolbar"
-          >
-            <ToolbarButton
-              label="Bold"
-              active={activeMarks.has("strong")}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.toggleMark("strong"))}
-            >
-              B
-            </ToolbarButton>
-            <ToolbarButton
-              label="Italic"
-              active={activeMarks.has("em")}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.toggleMark("em"))}
-            >
-              I
-            </ToolbarButton>
-            <ToolbarButton
-              label="Inline code"
-              active={activeMarks.has("code")}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.toggleMark("code"))}
-            >
-              {"</>"}
-            </ToolbarButton>
-            <ToolbarButton
-              label="Link"
-              active={activeMarks.has("link")}
-              disabled={commandsDisabled}
-              onClick={handleLink}
-            >
-              Link
-            </ToolbarButton>
-            <span className="bg-card-border mx-1 h-5 w-px" />
-            <ToolbarButton
-              label="Heading 1"
-              active={activeHeadingLevel === 1}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.setBlockType("heading", { level: 1 }))}
-            >
-              H1
-            </ToolbarButton>
-            <ToolbarButton
-              label="Heading 2"
-              active={activeHeadingLevel === 2}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.setBlockType("heading", { level: 2 }))}
-            >
-              H2
-            </ToolbarButton>
-            <ToolbarButton
-              label="Paragraph"
-              active={activeBlock?.name === "paragraph"}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.setBlockType("paragraph"))}
-            >
-              P
-            </ToolbarButton>
-            <ToolbarButton
-              label="Bullet list"
-              active={ancestorNames.has("bullet_list")}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.wrapInList("bullet_list"))}
-            >
-              List
-            </ToolbarButton>
-            <ToolbarButton
-              label="Ordered list"
-              active={ancestorNames.has("ordered_list")}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.wrapInList("ordered_list"))}
-            >
-              1.
-            </ToolbarButton>
-            <ToolbarButton
-              label="Code block"
-              active={activeBlock?.name === "code_block"}
-              disabled={commandsDisabled}
-              onClick={() => runRich((commands) => commands.setBlockType("code_block"))}
-            >
-              Code block
-            </ToolbarButton>
-            <span className="bg-card-border mx-1 h-5 w-px" />
-            <ToolbarButton
-              label="Undo"
-              disabled={!editor || (richMode ? !snapshot?.canUndo : false)}
-              onClick={() => runCommand((commands) => commands.undo())}
-            >
-              Undo
-            </ToolbarButton>
-            <ToolbarButton
-              label="Redo"
-              disabled={!editor || (richMode ? !snapshot?.canRedo : false)}
-              onClick={() => runCommand((commands) => commands.redo())}
-            >
-              Redo
-            </ToolbarButton>
-            <span className="flex-1" />
-            <label className="text-muted flex items-center gap-2 text-xs">
-              Sample
-              <select
-                className="border-card-border bg-card text-page-fg max-w-45 rounded-md border px-3 py-1.5 text-xs"
-                aria-label="Sample document"
-                value={sampleId}
-                onChange={(event) => handleSampleChange(event.target.value)}
+          <div className="border-border bg-muted/40 flex flex-wrap items-center gap-2 border-b p-1.5">
+            <Toolbar.Root aria-label="Formatting toolbar">
+              <Toggle
+                pressed={activeMarks.has("strong")}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.toggleMark("strong"))}
               >
-                {samples.map((sample) => (
-                  <option key={sample.id} value={sample.id}>
-                    {sample.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                Bold
+              </Toggle>
+              <Toggle
+                pressed={activeMarks.has("em")}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.toggleMark("em"))}
+              >
+                Italic
+              </Toggle>
+              <Toggle
+                pressed={activeMarks.has("code")}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.toggleMark("code"))}
+              >
+                Inline code
+              </Toggle>
+              <Toggle
+                pressed={activeMarks.has("link")}
+                disabled={commandsDisabled}
+                onPressedChange={handleLink}
+              >
+                Link
+              </Toggle>
+              <Toolbar.Separator />
+              <Toggle
+                pressed={activeHeadingLevel === 1}
+                disabled={commandsDisabled}
+                onPressedChange={() =>
+                  runRich((commands) => commands.setBlockType("heading", { level: 1 }))
+                }
+              >
+                Heading 1
+              </Toggle>
+              <Toggle
+                pressed={activeHeadingLevel === 2}
+                disabled={commandsDisabled}
+                onPressedChange={() =>
+                  runRich((commands) => commands.setBlockType("heading", { level: 2 }))
+                }
+              >
+                Heading 2
+              </Toggle>
+              <Toggle
+                pressed={activeBlock?.name === "paragraph"}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.setBlockType("paragraph"))}
+              >
+                Paragraph
+              </Toggle>
+              <Toggle
+                pressed={ancestorNames.has("bullet_list")}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.wrapInList("bullet_list"))}
+              >
+                Bullet list
+              </Toggle>
+              <Toggle
+                pressed={ancestorNames.has("ordered_list")}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.wrapInList("ordered_list"))}
+              >
+                Ordered list
+              </Toggle>
+              <Toggle
+                pressed={activeBlock?.name === "code_block"}
+                disabled={commandsDisabled}
+                onPressedChange={() => runRich((commands) => commands.setBlockType("code_block"))}
+              >
+                Code block
+              </Toggle>
+              <Toolbar.Separator />
+              <Toolbar.Button
+                disabled={!editor || (richMode ? !snapshot?.canUndo : false)}
+                onClick={() => runCommand((commands) => commands.undo())}
+              >
+                Undo
+              </Toolbar.Button>
+              <Toolbar.Button
+                disabled={!editor || (richMode ? !snapshot?.canRedo : false)}
+                onClick={() => runCommand((commands) => commands.redo())}
+              >
+                Redo
+              </Toolbar.Button>
+            </Toolbar.Root>
+            <div className="ml-auto flex items-center gap-2">
+              <Select.Root
+                items={sampleItems}
+                value={sampleId}
+                onValueChange={handleSampleSelection}
+              >
+                <Select.Label>Sample document</Select.Label>
+                <Select.Trigger>
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Content>
+                  {samples.map((sample) => (
+                    <Select.Item key={sample.id} value={sample.id}>
+                      {sample.label}
+                      <Select.ItemIndicator />
+                    </Select.Item>
+                  ))}
+                </Select.Content>
+              </Select.Root>
+            </div>
           </div>
-          <EditorHost
+          <ArkEditor
             initial={{ format: "markdown", value: defaultSample.markdown }}
             mode="rich"
             sourceFormat="markdown"
-            theme="light"
+            theme={theme}
             ariaLabel="Playground editor"
             onEditor={handleEditor}
             onSnapshot={handleSnapshot}
@@ -459,43 +412,34 @@ export function App() {
         </section>
 
         <aside
-          className="border-card-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border"
+          className="border-border bg-card flex min-w-0 flex-col overflow-hidden rounded-xl border"
           aria-label="Document output"
         >
-          <div
-            className="border-card-border bg-code flex border-b"
-            role="tablist"
-            aria-label="Output format"
-          >
+          <Tabs.Root value={tab} onValueChange={handleTabSelection}>
+            <Tabs.List aria-label="Output format">
+              {tabs.map((item) => (
+                <Tabs.Tab key={item.id} value={item.id}>
+                  {item.label}
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
             {tabs.map((item) => (
-              <button
+              <Tabs.Panel
                 key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === item.id}
-                className={`flex-1 cursor-pointer border-b-2 px-3 py-2 text-xs transition-colors ${
-                  tab === item.id
-                    ? "border-accent text-page-fg font-semibold"
-                    : "text-muted hover:text-page-fg border-transparent"
-                }`}
-                onClick={() => setTab(item.id)}
+                value={item.id}
+                aria-label={`Output as ${item.id}`}
+                data-testid={`output-${item.id}`}
               >
-                {item.label}
-              </button>
+                <pre className="bg-muted/30 text-foreground m-0 max-h-[70vh] min-h-80 flex-1 overflow-auto p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap">
+                  {outputFor(item.id)}
+                </pre>
+              </Tabs.Panel>
             ))}
-          </div>
-          <pre
-            className="bg-code text-page-fg m-0 max-h-[70vh] min-h-80 flex-1 overflow-auto p-3 font-mono text-xs wrap-break-word whitespace-pre-wrap"
-            role="tabpanel"
-            aria-label={`Output as ${tab}`}
-            data-testid={`output-${tab}`}
-          >
-            {tab === "markdown" ? outputs.markdown : tab === "html" ? outputs.html : outputs.mdast}
-          </pre>
+          </Tabs.Root>
         </aside>
       </main>
 
-      <footer className="text-muted text-right text-xs" data-testid="status-bar">
+      <footer className="text-muted-foreground text-right text-xs" data-testid="status-bar">
         Mode: {mode} · Source: {sourceFormat} · Last event: {lastEvent}
       </footer>
     </div>

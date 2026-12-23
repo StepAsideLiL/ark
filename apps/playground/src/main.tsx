@@ -1,5 +1,4 @@
-import "@ark/editor/style.css";
-import "./styles.css";
+import "@ark/ui/react/style/global.css";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

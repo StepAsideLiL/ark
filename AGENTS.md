@@ -21,6 +21,8 @@
 - `packages/<name>/` layout: `src/` (production code, public entry `src/index.ts`), `test/` (`test/*.test.ts`), `docs/`, `AGENTS.md`, `package.json`, `tsconfig.json`, `tsconfig.build.json`, `oxlint.config.ts`, `oxfmt.config.ts`, `README.md`
 - Root configs: `package.json` (workspaces + catalogs + scripts), `bunfig.toml` (Bun dev server Tailwind plugin), `tsconfig.base.json`, `tsconfig.json` (typechecks the tool configs and `.opencode/scripts/**/*.ts`), `turbo.json`, `oxlint.config.ts`, `oxfmt.config.ts`
 - `.opencode/` OpenCode project config, commands (`commands/*.md`) and helper scripts (`scripts/*.ts`)
+- `.agents/skills/` installed agent skills (`ui-sdk`, `cva-best-practices`); follow them when working in `packages/ui`
+- `packages/ui` is `@ark/ui`, the shared React 19 + ui-sdk + Tailwind CSS + cva component library consumed by apps through `@ark/ui/react/*` subpaths; read `packages/ui/AGENTS.md` before using ui-sdk
 - `.vscode/` shared editor settings and recommended extensions
 - `apps/<name>/AGENTS.md` and `packages/<name>/AGENTS.md` hold component-specific guidance
 

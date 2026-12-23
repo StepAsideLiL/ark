@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "cva-best-practices": {
+      "commit": "7be87ca384756cbb442614fd4d8774bd0564846b",
+      "computedHash": "18b4a7324ba67ca4942c1d323a940895a0ab0f43d64f0b710c8a4dda30be663b",
+      "skillPath": "skills/cva-best-practices/SKILL.md",
+      "source": "joe-bell/cva",
+      "sourceType": "github"
+    },
+    "ui-sdk": {
+      "commit": "616d49c422a92620c785897853298b793566b4ad",
+      "computedHash": "68067a014d29174e27b80de46e3525dae8c5c9930a33d70b1a6aa9b6ddd50abd",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "source": "vercel-labs/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@ark/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UI for ARK",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./react/ui/*": "./src/react/ui/*.tsx",
+    "./react/components/*": "./src/react/components/*.tsx",
+    "./react/libs/*": "./src/react/libs/*.ts",
+    "./react/hooks/*": "./src/react/hooks/*.ts",
+    "./react/style/*": "./src/react/style/*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ark/editor": "workspace:*",
+    "@ui-sdk/core": "^0.1.0-beta.26",
+    "@ui-sdk/react": "^0.1.0-beta.26",
+    "cn": "^0.5.2",
+    "cva": "^1.0.0-beta.12"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:testing",
+    "@types/jsdom": "catalog:testing",
+    "@types/react": "catalog:playground",
+    "@types/react-dom": "catalog:playground",
+    "jsdom": "catalog:testing",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "react": "catalog:playground",
+    "react-dom": "catalog:playground",
+    "tailwindcss": "catalog:playground",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}

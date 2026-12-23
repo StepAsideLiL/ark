@@ -61,7 +61,7 @@ The root `package.json` lists workspaces under `workspaces.packages`:
 
 - The **default catalog** (`catalog`) holds shared tooling: TypeScript, Oxlint, Oxfmt and Turborepo.
 - The **named catalog** (`testing`) holds test-runtime packages (`@types/bun`, Playwright, jsdom and its types).
-- Named catalogs `editor` (ProseMirror, CodeMirror, unified/remark/rehype) and `playground` (React, Tailwind CSS and types) hold feature dependencies used by `@ark/editor` and `apps/playground`.
+- Named catalogs `editor` (ProseMirror, CodeMirror, unified/remark/rehype) and `playground` (React, Tailwind CSS and types) hold feature dependencies used by `@ark/editor`, `@ark/ui` and `apps/playground`.
 - Workspace packages reference catalog entries with `"catalog:"` or `"catalog:<name>"` instead of hard-coded versions.
 - `bun add --catalog <pkg>` (or `--catalog=testing`) adds a package to the catalog and writes the catalog reference to the current workspace package.
 
@@ -115,15 +115,18 @@ Bun executes TypeScript natively and TypeScript resolves the source through the 
 
 TypeScript config files for Oxlint and Oxfmt are executed by Node.js, which is why the repo requires Node 22.18+ in addition to Bun. Bun runs the package scripts and the generator.
 
-### Styling
+### Styling and UI
 
-Use **Tailwind CSS** for application and playground UI styling.
+Use **Tailwind CSS** and `@ark/ui` for application and playground UI styling.
 
-- Tailwind is CSS-first (v4): configure tokens and `@import "tailwindcss";` in the app’s CSS entry (`src/styles.css`) and use utility classes in components. Do not add `tailwind.config.js` unless a feature genuinely needs it.
-- Bun’s Tailwind plugin (`bun-plugin-tailwind`) is the bundler integration: the root `bunfig.toml` enables it under `[serve.static] plugins = ["bun-plugin-tailwind"]` for Bun dev servers (which run from the repo root so workspace files are watched), and app build scripts pass it to `Bun.build({ plugins: [tailwindPlugin] })` (see `apps/playground/build.ts`).
-- Keep custom CSS minimal: theme tokens via CSS custom properties (including `data-theme="dark"` overrides) and third-party/library integration styles. Prefer Tailwind utilities over component stylesheets.
-- Shared packages stay framework-agnostic: `@ark/editor/style.css` is plain CSS driven by CSS custom properties and must not use Tailwind directives, so consumers can use the library with or without Tailwind.
-- Playground dependencies (`tailwindcss`, `bun-plugin-tailwind`) live in the `playground` catalog; add Tailwind tooling to the relevant app’s catalog reference rather than hard-coding versions.
+- `@ark/ui` is the shared React 19 UI package: it wraps used `@ui-sdk/react/*` primitives as composable namespaces (for example `Select.Root`) and adds custom components (`Editor` over `@ark/editor`), hooks (`useEditor`, `useTheme`), `cn` + configured `cva`, and the Tailwind entry `@ark/ui/react/style/global.css`. It exports only the components and parts apps consume.
+- Apps import styles once via `@ark/ui/react/style/global.css`. Its import order is `@ui-sdk/core/layer.css`, `@ark/editor/style.css`, `tailwindcss`, then `@ui-sdk/core/web.css` with `layer(components)`; light and dark theme custom properties live there and are mapped into Tailwind tokens with `@theme inline`.
+- `useTheme` toggles `.dark` and `data-theme` on `<html>`: `.dark` switches the Tailwind tokens, while `data-theme` also drives `@ark/editor`'s theme.
+- Tailwind is CSS-first (v4); do not add `tailwind.config.js` unless a feature genuinely needs it. Bun’s Tailwind plugin (`bun-plugin-tailwind`) is the bundler integration: the root `bunfig.toml` enables it under `[serve.static] plugins = ["bun-plugin-tailwind"]` for Bun dev servers (which run from the repo root so workspace files are watched), and app build scripts pass it to `Bun.build({ plugins: [tailwindPlugin] })` (see `apps/playground/build.ts`).
+- `@ark/ui` components use ui-sdk’s state data attributes with Tailwind variants and define reusable variants with `cva` configured with `cn` for Tailwind conflict merging. `cva.config.ts` in the package re-exports the same configured functions for cva tooling.
+- Shared behavior libraries stay framework-agnostic: `@ark/editor/style.css` is plain CSS driven by CSS custom properties and must not use Tailwind directives or React, so consumers can use it with or without Tailwind.
+- ui-sdk and cva agent context lives in `packages/ui/AGENTS.md` with skills installed under `.agents/skills/` (`ui-sdk`, `cva-best-practices`).
+- UI dependencies (`@ui-sdk/react`, `@ui-sdk/core`, `cn`, `cva`) belong to `@ark/ui`; React and Tailwind versions come from the `playground` catalog. Playground dependencies (`tailwindcss`, `bun-plugin-tailwind`) live in the `playground` catalog; add Tailwind tooling to the relevant package’s catalog reference rather than hard-coding versions.
 
 ### Testing
 
@@ -141,6 +144,7 @@ Tests live in a top-level `test/` directory in each workspace, never in `src/`:
 - `instructions` loads `docs/*.md` alongside the automatically discovered `AGENTS.md` files.
 - `formatter` enables Oxfmt and disables Prettier/Biome.
 - `watcher.ignore` hides dependencies, build output and caches.
+- `.agents/skills/` holds repo-installed agent skills, currently `ui-sdk` and `cva-best-practices` for work in `packages/ui`; `packages/ui/AGENTS.md` tells agents to follow them and read the installed ui-sdk docs.
 
 `.opencode/commands/` contains two project commands:
 

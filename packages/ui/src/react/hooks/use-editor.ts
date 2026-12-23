@@ -1,3 +1,5 @@
+"use client";
+
 import type {
   DocumentValue,
   Editor,
@@ -15,7 +17,6 @@ import { createEditor } from "@ark/editor";
 import { starterKit } from "@ark/editor/extensions";
 import { useEffect, useRef, useState } from "react";
 
-/** Options and callbacks accepted by {@link useEditor} and `EditorHost`. */
 export interface UseEditorOptions {
   initial: DocumentValue;
   mode?: Mode;
@@ -35,12 +36,6 @@ export interface UseEditorResult {
   editor: Editor | null;
 }
 
-/**
- * React hook that owns one editor instance for the lifetime of the component.
- *
- * Safe under React StrictMode double-invocation: the cleanup destroys the
- * previous instance before the replacement mounts.
- */
 export function useEditor(options: UseEditorOptions): UseEditorResult {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const optionsRef = useRef(options);
@@ -107,6 +102,13 @@ export function useEditor(options: UseEditorOptions): UseEditorResult {
       setEditor(null);
     };
   }, []);
+
+  useEffect(() => {
+    if (!editor || !options.theme) {
+      return;
+    }
+    editor.setTheme(options.theme);
+  }, [editor, options.theme]);
 
   return { containerRef, editor };
 }

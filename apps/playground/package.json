@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ark/editor": "workspace:*",
+    "@ark/ui": "workspace:*",
     "react": "catalog:playground",
     "react-dom": "catalog:playground"
   },
