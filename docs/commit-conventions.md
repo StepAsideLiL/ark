@@ -21,7 +21,7 @@ The header is required. The body and footers are optional and separated from the
 ```
 
 - **type**: one of the types in the table below, lowercase.
-- **scope**: optional noun describing the affected area, in parentheses, for example `(logger)`, `(web)`, `(repo)` or `(opencode)`. Use the package directory name, app name, or one of the repository areas `repo`, `docs`, `opencode`, `vscode`, `deps`.
+- **scope**: optional noun describing the affected area, in parentheses, for example `(editor)`, `(playground)`, `(repo)` or `(opencode)`. Use the package directory name, app name, or one of the repository areas `repo`, `docs`, `opencode`, `vscode`, `deps`.
 - **`!`**: placed immediately before the colon (after the scope, if present) when the commit introduces a breaking change.
 - **description**: short summary in the imperative mood, lowercase first letter, no trailing period, at most 72 characters.
 
@@ -92,6 +92,6 @@ Refs: #128
 2. One logical change per commit. Split unrelated changes into separate commits.
 3. Stage files explicitly by path (`git add <path>`), including new files that belong to the change. Never commit `.env` files, credentials, `node_modules/`, `dist/`, `.turbo/` or other generated output.
 4. Leave unrelated changes uncommitted and report them.
-5. Use `git commit -m "<header>" -m "<body>"` (repeat `-m` for footers). If the commit fails because the Git identity is not configured, report the error instead of changing the user's global Git config.
+5. Use `git commit -m "<header>" -m "<body>"` (repeat `-m` for footers). Do not add AI attribution trailers unless the user asks. If the commit fails because the Git identity is not configured, report the error instead of changing the user's global Git config.
 6. Do not push, tag or amend unless the user explicitly asks.
 7. Report the resulting commit hash, the full commit message and any remaining uncommitted files.

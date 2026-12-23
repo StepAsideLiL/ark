@@ -2,7 +2,7 @@
 
 ## Commands
 
-- Dev server: `bun run dev` (`bun --cwd ../.. apps/playground/server.ts` so workspace files are watched from the repo root) · from repo root: `bun run dev` or `bun apps/playground/server.ts` (avoid `bun run --filter @ark/playground dev` on Windows: Bun's filter runner can leave the server alive after Ctrl+C)
+- Dev server: `bun run dev` (in `apps/playground`, which runs `bun --cwd ../.. apps/playground/server.ts` so workspace files are watched from the repo root) · from repo root: `bun run dev` or `bun apps/playground/server.ts` · avoid `bun run --filter @ark/playground dev` on Windows — Bun's filter runner can leave the child server running after Ctrl+C
 - Build: `bun run build` (`bun build.ts`, Bun.build + Tailwind plugin) · from repo root: `bun run --filter @ark/playground build`
 - Typecheck: `bun run typecheck` · from repo root: `bun run --filter @ark/playground typecheck`
 - Lint and format: `bun run lint` · from repo root: `bun run --filter @ark/playground lint`
@@ -27,6 +27,4 @@
 - Import `@ark/ui` only through its public subpaths (`@ark/ui/react/ui/*`, `@ark/ui/react/components/*`, `@ark/ui/react/hooks/*`, `@ark/ui/react/libs/*`, `@ark/ui/react/style/*`)
 - Import the editor only through `@ark/editor` where app code needs its types/commands; render it through `@ark/ui/react/components/editor`
 - React lives in this app and `@ark/ui`; never add React, Tailwind or UI framework imports to `packages/editor`
-- Use `catalog:` versions from the root catalogs and ask before adding dependencies
-- Put tests in `test/*.test.ts` (Playwright specs go in `packages/e2e/test/*.spec.ts`)
-- Run `bun run check` from the repo root before finishing
+- Repo-wide rules and workflows: root `AGENTS.md` and `docs/workflow.md`

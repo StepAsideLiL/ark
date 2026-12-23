@@ -8,7 +8,7 @@ A framework-agnostic editor library with two modes over one canonical mdast docu
 
 ## Purpose
 
-`@ark/editor` owns editing surfaces, document conversion and extension contracts. React and app UI live only in `apps/playground`; host apps interact through `Editor` and `EditorCommands` (backed by the internal `EditorSurface` contract).
+`@ark/editor` owns editing surfaces, document conversion and extension contracts. It stays framework-agnostic: React bindings live in `@ark/ui`, which apps consume. Host apps interact through `Editor` and `EditorCommands` (backed by the internal `EditorSurface` contract).
 
 ## Public entry points
 
@@ -29,7 +29,8 @@ The root entry exposes only what apps consume; internal modules (extension autho
 src/
 ├── index.ts                        # core public entry point
 ├── core/
-│   ├── types.ts                    # DocumentValue, Mode, SourceFormat, SelectionOffset, BlockSelection
+│   ├── index.ts                    # internal core barrel (not public)
+│   ├── types.ts                    # DocumentValue, Mode, SourceFormat, selection and conversion types
 │   ├── surface.ts                  # EditorSurface interface
 │   ├── converters.ts               # converter entry and context contracts
 │   ├── extension.ts                # defineExtension / Extension
@@ -37,11 +38,13 @@ src/
 │   ├── events.ts                   # EventEmitter with listener isolation
 │   └── Editor.ts                   # Editor, EditorCommands, createEditor, mode switching
 ├── convert/
+│   ├── index.ts                    # internal parse/serialize facade
 │   ├── formatIO.ts                 # remark/rehype markdown + sanitized HTML IO
 │   ├── sanitize.ts                 # explicit HTML allowlist schema
 │   ├── mdastToProseMirror.ts
 │   └── proseMirrorToMdast.ts
 ├── rich/
+│   ├── index.ts                    # internal RichSurface exports
 │   ├── RichSurface.ts              # ProseMirror surface, commands, snapshots
 │   ├── keymap.ts                   # list/code-block keyboard helpers
 │   ├── lazyCodeBlockNodeView.ts    # plain fallback + dynamic import bridge
@@ -91,20 +94,28 @@ Rich → code re-parses serialized source for mdast `position` offsets and place
 
 Tests live in `test/`, never in `src/`:
 
+- `test/index.test.ts` — checks the root entry point exports only the public host API.
 - `test/unit/*.test.ts` — node tests for events, extension resolution, converters, format IO, fixtures and bundle isolation.
 - `test/dom/*.test.ts` — jsdom tests for `RichSurface`, `CodeSurface`, `Editor` mode switching/races/selection mapping and `CodeBlockNodeView` (best effort where jsdom lacks focus/selection wiring).
 - `test/fixtures/*.md` — markdown roundtrip corpus (19 fixtures) covering nesting, tables, code fences, escapes, long lines, task lists and empty documents.
 - `test/helpers/dom.ts` — shared jsdom environment helper for DOM tests.
 - `test/helpers/conversion.ts` — starter schema and fixture loader.
 
-`bun run check` from the repo root runs typecheck, lint/format, tests and build. The `apps/playground` Bun HTML/bundler build plus `packages/e2e` Playwright specs exercise real browser behavior.
+`bun run check` from the repo root runs workspace lint, typecheck, test and build tasks via Turborepo. The `apps/playground` Bun HTML/bundler build plus `packages/e2e` Playwright specs exercise real browser behavior.
 
 ## Known limitations
 
-See the [README](../README.md#known-limitations) for lossy constructs, approximate selection mapping, per-surface history and jsdom limitations.
+- **Approximate cross-mode selection**: rich positions map to mdast block offsets, which include markdown/HTML syntax markers. Mapping is best effort and falls back to the start of the document when positions are unavailable.
+- **Per-surface history**: each surface keeps its own undo stack; switching modes resets it. The `history` option exposes hooks for a future shared history.
+- **Basic GFM tables**: rows/cells are modeled without header/body distinction, colspan or rowspan. Markdown export treats the first row as the header as GFM requires; HTML export renders `td` cells.
+- **Unknown mdast nodes**: preserved as opaque placeholder nodes; their inner content is not editable. Markdown export keeps them; HTML export may not represent arbitrary unknown mdast nodes.
+- **Sanitized HTML import**: scripts, styles, event handlers and non-allowlisted tags/protocols are stripped. Unsupported safe HTML may be normalized or lost.
+- **HTML/markdown normalization**: markdown/HTML conversion goes through mdast, so some construct normalization can occur; switching formats or modes emits `change` only when normalized content differs.
+- **Initial code mode is asynchronous**: CodeMirror is lazy-loaded; await `editor.ready` (or `setMode`) before expecting code-mode DOM.
+- **jsdom coverage**: jsdom lacks real layout, focus and DOM-selection wiring. CodeMirror/node-view browser focus and selection edge cases are covered by Playwright in `packages/e2e`.
 
 ## Tooling
 
 - Tests use Bun's built-in runner (`bun:test`); jsdom is used only for DOM test files.
-- Tooling and editor dependencies come from root Bun catalogs (`catalog:`, `catalog:testing`, `catalog:editor`, `catalog:playground`).
+- Tooling and editor dependencies come from root Bun catalogs (`catalog:`, `catalog:testing`, `catalog:editor`).
 - `oxlint.config.ts` and `oxfmt.config.ts` spread the root configs so package rules stay in sync.

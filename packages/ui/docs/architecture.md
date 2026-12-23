@@ -4,7 +4,7 @@ UI for ARK: a React 19 UI package that combines `@ui-sdk/react` behaviors, Tailw
 
 ## Purpose
 
-`@ark/ui` owns reusable React UI for ARK apps. `apps/playground` composes its screen from this package instead of a local stylesheet. `@ark/editor` remains framework-agnostic; its React wrapper lives here.
+`@ark/ui` owns reusable React UI for ARK apps. `apps/playground` composes its screen from this package. `@ark/editor` remains framework-agnostic; its React wrapper lives here.
 
 ## Public subpaths
 
@@ -57,7 +57,7 @@ Part wrappers stay module-private and are attached to the exported namespace. Th
 
 - `layer.css` declares the `ui-sdk` cascade layer first so app styles win and server-rendered parts stay hidden until hydration.
 - Tailwind v4 scans this package through `@source "../../"` and the consuming app through its normal source detection.
-- `@theme inline` maps the ARK CSS custom properties (`--background`, `--foreground`, `--card`, `--muted`, `--primary`, `--destructive`, `--border`, `--ring`, chart and sidebar tokens, `--radius`) into Tailwind utilities.
+- `@theme inline` maps the ARK CSS custom properties (`--background`, `--foreground`, `--card`, `--muted`, `--primary`, `--destructive`, `--border`, `--ring`, chart and sidebar tokens, and the `--radius` scale) into Tailwind utilities.
 - `:root` holds the light tokens and `.dark` holds the dark tokens from the ARK theme. Unlayered `:root` rules also map ui-sdk's `--ui-*` tokens to the ARK tokens so the optional `web.css` default look follows the same palette.
 - `@custom-variant dark (&:where(.dark, .dark *));` makes Tailwind's `dark:` variant follow the `.dark` class.
 
@@ -69,7 +69,7 @@ Part wrappers stay module-private and are attached to the exported namespace. Th
 export const { cva, cx: cn } = defineConfig({ cx: merge });
 ```
 
-`cn` merges `clsx`-style conditional classes and removes conflicting Tailwind utilities. `cva` class definitions live at module scope, use static complete Tailwind class strings, and expose `className` merging through the configured concatenator. Root `cva.config.ts` re-exports the same configured functions for cva tooling. The `cva-best-practices` skill in `.agents/skills/` documents the conventions.
+`cn` merges `clsx`-style conditional classes and removes conflicting Tailwind utilities. `cva` class definitions live at module scope, use static complete Tailwind class strings, and expose `className` merging through the configured concatenator. `packages/ui/cva.config.ts` re-exports the same configured functions for cva tooling. The `cva-best-practices` skill in `.agents/skills/` documents the conventions.
 
 ## Agent context
 
