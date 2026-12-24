@@ -64,7 +64,7 @@ Stateful subsystems are classes with clear ownership and teardown: `Editor`, `Ed
 
 ### Canonical mdast and extension converters
 
-`DocumentValue` accepts mdast directly or markdown/HTML strings. Parsing produces mdast; rich mode converts mdast to ProseMirror via extension `fromMdast` tables; exports convert back through `toMdast` tables. No node types are hardcoded in the converter engine:
+`DocumentValue` accepts mdast directly or markdown/HTML strings. Parsing produces mdast; rich mode converts mdast to ProseMirror via extension `fromMdast` tables; exports convert back through `toMdast` tables. The engines know only the structural `root` and text primitives; content node and mark types come from extensions:
 
 - Unknown mdast nodes become `unknown_block`/`unknown_inline` nodes holding the original mdast in an attribute, emit `warn`, and roundtrip unchanged.
 - Mark wrappers wrap mdast content deterministically by schema mark order.
@@ -76,7 +76,7 @@ Stateful subsystems are classes with clear ownership and teardown: `Editor`, `Ed
 
 ### Lazy CodeMirror and bundle isolation
 
-`src/index.ts` never statically imports `@codemirror/*` or `src/code`. `RichSurface` registers a `LazyCodeBlockNodeView` for `code_block`; it renders a plain `<pre><code>` fallback and only performs `import("../code/index.ts")` when a code block exists or is inserted. `Editor` dynamically imports `src/code/index.ts` when switching to code mode. `test/unit/bundle.test.ts` verifies that the built core graph contains no CodeMirror imports.
+`src/index.ts` never statically imports `@codemirror/*` or `src/code`. `RichSurface` registers a `LazyCodeBlockNodeView` for `code_block`; it renders a plain `<pre><code>` fallback and only performs `import("../code/index.ts")` when a code block exists or is inserted. `Editor` dynamically imports `src/code/index.ts` when switching to code mode. `test/unit/bundle.test.ts` verifies that `src/core` has no runtime ProseMirror/CodeMirror imports and that the built core graph contains no CodeMirror imports.
 
 ### Mode switching, races and history
 
@@ -85,6 +85,8 @@ Stateful subsystems are classes with clear ownership and teardown: `Editor`, `Ed
 ### Approximate selection mapping
 
 Rich → code re-parses serialized source for mdast `position` offsets and places the cursor at the block start plus the clamped in-block text offset. Code → rich finds the top-level mdast block containing the cursor offset and restores `blockIndex`/`offsetInBlock` approximately. Missing positions fall back to the start of the document.
+
+Hosts can read and place the active surface's selection through `Editor.getSelection()` and `Editor.setSelection()`. `SelectionOffset` uses the active surface's coordinate space: source character offsets in code mode and approximate ProseMirror positions in rich mode. `setSelection()` returns `false` when no surface is mounted, and selections are clamped to the document bounds.
 
 ### Accessibility and theming
 

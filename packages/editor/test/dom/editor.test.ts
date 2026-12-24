@@ -332,4 +332,29 @@ describe("Editor", () => {
     expect(editor.getValue("markdown")).toBe("unparsed *raw* source\n");
     cleanupEditor(editor, container);
   });
+
+  test("reads and sets the active selection through the host API", async () => {
+    const container = makeContainer();
+    const editor = createEditor({
+      element: container,
+      extensions: starterKit(),
+      initial: { format: "markdown", value: "echo hello" },
+      mode: "code",
+    });
+    await editor.ready;
+
+    expect(editor.getSelection()).toEqual({ from: 0, to: 0 });
+    expect(editor.setSelection({ from: 5, to: 10 })).toBe(true);
+    expect(editor.getSelection()).toEqual({ from: 5, to: 10 });
+
+    expect(editor.setSelection({ from: 99, to: 120 })).toBe(true);
+    expect(editor.getSelection()).toEqual({ from: 10, to: 10 });
+
+    editor.setValue({ format: "markdown", value: "ls" });
+    expect(editor.getSelection()).toEqual({ from: 0, to: 0 });
+    editor.setSelection({ from: 2, to: 2 });
+    expect(editor.getSelection()).toEqual({ from: 2, to: 2 });
+
+    cleanupEditor(editor, container);
+  });
 });

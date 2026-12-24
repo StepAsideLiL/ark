@@ -8,6 +8,7 @@ import type {
   DocumentFormat,
   DocumentValue,
   Mode,
+  SelectionOffset,
   SourceFormat,
   Unsubscribe,
 } from "./types.ts";
@@ -984,6 +985,27 @@ export class Editor {
       return (this.surface as RichSurface).getStateSnapshot();
     }
     return null;
+  }
+
+  /**
+   * Selection in the active surface's coordinate space, or `null` when no
+   * surface is mounted. Code offsets are source characters; rich positions
+   * are ProseMirror document positions.
+   */
+  getSelection(): SelectionOffset | null {
+    return this.surface?.getSelection() ?? null;
+  }
+
+  /**
+   * Set the active surface's selection using the same coordinate space as
+   * {@link getSelection}. Returns `false` when no surface is mounted.
+   */
+  setSelection(selection: SelectionOffset): boolean {
+    if (!this.surface) {
+      return false;
+    }
+    this.surface.setSelection(selection);
+    return true;
   }
 
   /** Switch theme on the active surface. */

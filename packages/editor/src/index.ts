@@ -18,5 +18,5 @@ export {
   type EditorSourceFormatChangeEvent,
 } from "./core/Editor.ts";
 export type { Root } from "./core/converters.ts";
-export type { DocumentValue, Mode, SourceFormat } from "./core/types.ts";
+export type { DocumentValue, Mode, SelectionOffset, SourceFormat } from "./core/types.ts";
 export type { EditorStateSnapshot } from "./rich/RichSurface.ts";

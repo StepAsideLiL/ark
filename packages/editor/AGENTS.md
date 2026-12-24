@@ -21,7 +21,7 @@
 
 ## Rules
 
-- Never statically import `@codemirror/*` or `src/code` from core/rich/convert/extensions; code-block and code-surface access go through lazy dynamic imports
+- Never add runtime static imports of `@codemirror/*` or `src/code` from core/rich/convert/extensions; code-block and code-surface access go through lazy dynamic imports (type-only imports are allowed under the next rule)
 - `src/core/` may import ProseMirror/CodeMirror types only (`import type`), never runtime code
 - Add extensions as a new `src/extensions/<name>.ts` exporting `xxxExtension(options?)`; export it from `src/extensions/index.ts` and add it to `starterKit()` when it is a starter feature
 - Keep converter node types out of the conversion engines: new mdast constructs belong in extension `fromMdast`/`toMdast` entries
