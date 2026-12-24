@@ -2,7 +2,7 @@
 
 ## Commands
 
-- All e2e tests: `bun run test` (from `packages/e2e`) or `bun run test:e2e` (from repo root; `bun run test` and `bun run check` also run this package's `test` script)
+- All e2e tests: `bun run test:e2e` from the repo root (or `bun run test` in `packages/e2e`; root `bun run test` and `bun run check` also run this package's test script)
 - One spec: `bun run test test/editor.spec.ts` or `bunx playwright test test/editor.spec.ts`
 - UI mode: `bun run test:ui` · Headed: `bun run test:headed`
 - Open last HTML report: `bun run report`
@@ -11,10 +11,10 @@
 
 ## Layout
 
-- `playwright.config.ts` — single chromium project; `webServer` starts `apps/playground` with `bun run dev` in its directory, sets `PORT` from `E2E_PORT` and reuses an existing server locally
-- `test/*.spec.ts` — Playwright specs; `smoke.spec.ts` checks the playground shell, `editor.spec.ts` covers editing, modes, code blocks and HTML sanitization
+- `playwright.config.ts` — single chromium project; `webServer` starts the playground from the repo root with `bun run dev:playground`, sets `PORT` from `E2E_PORT` and reuses an existing server locally
+- `test/*.spec.ts` — Playwright specs: `smoke.spec.ts` (landing/not-found), `sidebar.spec.ts` (Pages button, tooltip, `P` shortcut, close/Escape, chevron rotation, theme switch, tree navigation), `terminal.spec.ts` (commands, completion, history, shortcuts, page navigation) and `editor.spec.ts` (editing, modes, theme via sidebar, code blocks, HTML sanitization)
 - `E2E_PORT` (default `3000`) and `E2E_BASE_URL` configure the target; `baseURL` and `webServer.url` share one value
-- Artifacts: `playwright-report/` (HTML), `test-results/` (traces, screenshots); both are gitignored
+- `playwright-report/` and `test-results/` are gitignored artifacts
 
 ## Rules
 

@@ -20,7 +20,7 @@ async function selectSample(page: Page, label: string): Promise<void> {
 }
 
 async function loadEmptySample(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/editor");
   await selectSample(page, "Empty");
   await expect(page.getByRole("textbox", { name: "Playground editor" })).toBeVisible();
 }
@@ -79,7 +79,7 @@ test.describe("editor playground", () => {
     page,
   }) => {
     const { pageErrors, consoleErrors } = trackPageErrors(page);
-    await page.goto("/");
+    await page.goto("/editor");
     await selectSample(page, "Paragraphs");
 
     const markdown = await markdownOutput(page);
@@ -103,9 +103,17 @@ test.describe("editor playground", () => {
     await selectOutputTab(page, "Markdown");
     await expect(markdown).toHaveText(original);
 
-    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.getByRole("button", { name: "Switch to dark theme" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Pages", exact: true }).click();
+    const sidebar = page.getByRole("dialog");
+    await sidebar.getByRole("button", { name: "Switch to dark theme", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.locator(".ark-editor")).toHaveAttribute("data-theme", "dark");
+    await expect(
+      sidebar.getByRole("button", { name: "Switch to light theme", exact: true }),
+    ).toBeVisible();
+    await sidebar.getByRole("button", { name: "Close sidebar" }).click();
+    await expect(sidebar).toHaveCount(0);
 
     await page.getByRole("radio", { name: "Rich", exact: true }).click();
     await expect(page.locator(".ProseMirror")).toHaveCount(1);
@@ -118,7 +126,7 @@ test.describe("editor playground", () => {
 
   test("code block node view edits, undoes and escapes with arrow keys", async ({ page }) => {
     const { pageErrors, consoleErrors } = trackPageErrors(page);
-    await page.goto("/");
+    await page.goto("/editor");
     await selectSample(page, "Code Meta");
     await expect(page.locator(".ark-code-block .cm-editor")).toBeVisible();
 

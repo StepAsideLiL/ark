@@ -57,8 +57,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "bun run dev",
-    cwd: "../../apps/playground",
+    command: "bun run dev:playground",
+    cwd: "../..",
     env: {
       ...toEnvRecord(process.env),
       PORT: String(port),
