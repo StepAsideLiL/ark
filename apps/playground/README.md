@@ -1,3 +1,3 @@
 # @ark/playground
 
-Bun + React playground for `@ark/editor`, composed with `@ark/ui`.
+Bun + React playground for `@ark/editor` and `@ark/ui`, composed with `@ark/ui`.

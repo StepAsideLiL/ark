@@ -50,6 +50,12 @@ const server = Bun.serve({
   development: isDevelopment,
   routes: {
     "/": index,
+    "/terminal": index,
+    "/terminal/": index,
+    "/editor": index,
+    "/editor/": index,
+    // Client-side router fallback so unknown paths render the playground's not-found page.
+    "/*": index,
     "/favicon.ico": () => new Response(null, { status: 204 }),
     // Relative image used by the starter markdown fixtures in the playground.
     "/logo.png": () => new Response(placeholderPng, { headers: { "Content-Type": "image/png" } }),

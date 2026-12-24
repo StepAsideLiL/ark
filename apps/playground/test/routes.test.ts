@@ -1,0 +1,59 @@
+import { describe, expect, test } from "bun:test";
+
+import {
+  isUiPage,
+  pathForPage,
+  playgroundRoutes,
+  resolvePlaygroundPage,
+  routeForPage,
+  titleForPage,
+} from "../src/routes";
+
+describe("playground routes", () => {
+  test("maps the landing, terminal and editor paths", () => {
+    expect(resolvePlaygroundPage("/")).toBe("terminal");
+    expect(resolvePlaygroundPage("/terminal")).toBe("terminal");
+    expect(resolvePlaygroundPage("/terminal/")).toBe("terminal");
+    expect(resolvePlaygroundPage("/editor")).toBe("editor");
+    expect(resolvePlaygroundPage("/editor/")).toBe("editor");
+  });
+
+  test("maps @ark/ui component pages", () => {
+    expect(resolvePlaygroundPage("/ui/button")).toBe("ui/button");
+    expect(resolvePlaygroundPage("/ui/segmented-control/")).toBe("ui/segmented-control");
+    expect(resolvePlaygroundPage("/ui/select")).toBe("ui/select");
+    expect(resolvePlaygroundPage("/ui/tabs")).toBe("ui/tabs");
+    expect(resolvePlaygroundPage("/ui/toggle")).toBe("ui/toggle");
+    expect(resolvePlaygroundPage("/ui/toolbar")).toBe("ui/toolbar");
+  });
+
+  test("returns null for unknown paths", () => {
+    expect(resolvePlaygroundPage("/ternimal")).toBeNull();
+    expect(resolvePlaygroundPage("/settings")).toBeNull();
+    expect(resolvePlaygroundPage("/ui/unknown")).toBeNull();
+  });
+
+  test("builds canonical page paths", () => {
+    expect(pathForPage("terminal")).toBe("/terminal");
+    expect(pathForPage("editor")).toBe("/editor");
+    expect(pathForPage("ui/button")).toBe("/ui/button");
+  });
+
+  test("catalogues packages, labels and titles", () => {
+    expect(playgroundRoutes.map((route) => route.id)).toEqual([
+      "editor",
+      "terminal",
+      "ui/button",
+      "ui/segmented-control",
+      "ui/select",
+      "ui/tabs",
+      "ui/toggle",
+      "ui/toolbar",
+    ]);
+    expect(routeForPage("editor").label).toBe("editor/");
+    expect(routeForPage("ui/toolbar").package).toBe("@ark/ui");
+    expect(titleForPage("ui/button")).toBe("Button · @ark/ui · ARK Playground");
+    expect(isUiPage("ui/tabs")).toBe(true);
+    expect(isUiPage("editor")).toBe(false);
+  });
+});
