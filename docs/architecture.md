@@ -26,6 +26,8 @@ ark/
 │   ├── commands/
 │   │   ├── commit.md
 │   │   ├── create-package.md
+│   │   ├── discussion.md
+│   │   ├── implement.md
 │   │   └── tidy-agent-docs.md
 │   └── scripts/
 │       └── create-package.ts
@@ -138,7 +140,7 @@ Workspace `tsconfig.json` files include `test/`, so tests are typechecked and li
 - `permissions` ask before `git push` and running the package generator; `mcp` exposes Playwright browser automation tools.
 - `.agents/skills/` holds repo-installed agent skills locked in `skills-lock.json`: `ui-sdk` and `cva-best-practices` for work in `packages/ui`, and `skill-creator` for creating or updating skills. `packages/ui/AGENTS.md` tells agents to follow the ui-sdk skills and read the installed ui-sdk docs.
 
-Project commands live in `.opencode/commands/` (`/create-package`, `/tidy-agent-docs`, `/commit`); see the command table in `docs/workflow.md#opencode`. Helper logic lives in `.opencode/scripts/` so commands stay short and deterministic.
+Project commands live in `.opencode/commands/` (`/create-package`, `/tidy-agent-docs`, `/commit`, `/discussion`, `/implement`); see the command table in `docs/workflow.md#opencode`. Helper logic lives in `.opencode/scripts/` so commands stay short and deterministic.
 
 ### VS Code
 

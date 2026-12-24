@@ -13,6 +13,8 @@
 - Create a package: `/create-package <package-name> <package-description>` in OpenCode, or `bun .opencode/scripts/create-package.ts <package-name> <package-description>` in a terminal
 - Commit: `/commit` in OpenCode
 - Tidy agent docs: `/tidy-agent-docs` in OpenCode
+- Discuss and plan (docs only): `/discussion` in OpenCode
+- Leave discussion and implement: `/implement` in OpenCode
 
 ## Layout
 
