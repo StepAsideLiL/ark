@@ -18,11 +18,11 @@ UI for ARK: a React 19 UI package that combines `@ui-sdk/react` behaviors, Tailw
 | `@ark/ui/react/libs/*`       | `src/react/libs/*.ts`        | Shared libraries (`cn` and configured `cva`)                   |
 | `@ark/ui/react/style/*`      | `src/react/style/*`          | Styles, including the Tailwind entry `global.css`              |
 
-There is no root barrel entry. Only components and parts actually used by apps are exported; `src/react/ui/*` currently includes Button, Toggle, Toolbar, SegmentedControl, Select and Tabs.
+There is no root barrel entry. Only components and parts actually used by apps are exported; `src/react/ui/*` currently includes Button, Toggle, Toolbar, SegmentedControl, Select, Tabs, Sidebar, Tree and Tooltip.
 
 ## Composition model
 
-Every `src/react/ui/*` module wraps an unstyled ui-sdk primitive from its own entry (for example `@ui-sdk/react/select`) and exports a namespace so callers compose parts like ui-sdk's own markup:
+Every `src/react/ui/*` module wraps a ui-sdk primitive from its own entry (for example `@ui-sdk/react/select`). Multi-part wrappers export a namespace so callers compose parts like ui-sdk's own markup; single-part wrappers (`Button`, `Toggle`) export the styled component directly. Every module has both a named and a default export.
 
 ```tsx
 <Select.Root>
@@ -36,10 +36,13 @@ Every `src/react/ui/*` module wraps an unstyled ui-sdk primitive from its own en
 </Select.Root>
 ```
 
-Part wrappers stay module-private and are attached to the exported namespace. The namespace is available as both a named and default export. Each part keeps ui-sdk's behavior, managed ARIA attributes and `data-slot`; the wrapper merges Tailwind classes through `cva`/`cn` while preserving state attributes such as `data-pressed`, `data-checked`, `data-selected`, `data-highlighted` and `data-ending-style`.
+In namespace modules, part wrappers stay module-private and are attached to the exported namespace. Each part keeps ui-sdk's behavior, managed ARIA attributes and `data-slot`; the wrapper merges Tailwind classes through `cva`/`cn` while preserving state attributes such as `data-pressed`, `data-checked`, `data-selected`, `data-highlighted` and `data-ending-style`.
 
 ## Custom components and hooks
 
+- `src/react/ui/sidebar.tsx` composes `@ui-sdk/react/dialog` into a shadcn-style left sheet: `Sidebar.Provider`, `Trigger`, `Backdrop`, `Content`, `Header`, `Body`, `Footer`, `Group`, `GroupLabel`, `Title`, `Description` and `Close`. It uses the sidebar tokens and keeps focus trapping, Escape, outside-press dismissal and focus return from ui-sdk.
+- `src/react/ui/tree.tsx` wraps `@ui-sdk/react/tree` as `Tree.Root`, `Item`, `Group`, `ItemLabel` and `ItemIndicator` with sidebar-friendly defaults, and re-exports `TreeItemData` for navigation catalogs. Its indicator starts as a down chevron and rotates 90° counter-clockwise to a right chevron when collapsed.
+- `src/react/ui/tooltip.tsx` wraps `@ui-sdk/react/tooltip` as `Tooltip.Root`, `Trigger`, `Content` and `Shortcut` for short hints with platform-formatted keycaps.
 - `src/react/components/editor.tsx` renders the host element for `@ark/editor` and delegates lifecycle management to `useEditor`. The `Editor` component is StrictMode-safe and syncs the editor theme when its `theme` prop changes. `@ark/editor/style.css` is imported by `global.css`.
 - `src/react/hooks/use-editor.ts` creates one editor instance per mount, subscribes to editor events, forwards callbacks through a ref so changing callbacks do not recreate the editor, and destroys it in cleanup.
 - `src/react/hooks/use-theme.ts` owns the `light`/`dark` state and toggles both `.dark` and `data-theme` on `<html>`. `.dark` drives the Tailwind theme tokens; `data-theme` drives `@ark/editor`.
@@ -74,15 +77,15 @@ export const { cva, cx: cn } = defineConfig({ cx: merge });
 ## Agent context
 
 - `packages/ui/AGENTS.md` points agents at the installed ui-sdk docs (`node_modules/@ui-sdk/react/docs/llms.txt`, and `core.md` + `rendering.md` when building a component) and at the `ui-sdk` and `cva-best-practices` skills installed in `.agents/skills/`.
-- ui-sdk controls are named through visible labels, label parts or `aria-label`; state flows through change callbacks so the ui-sdk agent bridge can inspect and change them.
-- `Select`, `Tabs`, `SegmentedControl`, `Toggle` and `Button` use ui-sdk's ARIA and keyboard behavior; avoid hand-rolled `role` attributes for those patterns.
+- ui-sdk controls are named through visible labels, label parts or `aria-label`; state flows through change callbacks so a ui-sdk agent bridge can inspect and change them when one is connected.
+- `Select`, `Tabs`, `SegmentedControl`, `Toggle`, `Button`, `Sidebar`, `Tree` and `Tooltip` use ui-sdk's ARIA, focus and keyboard behavior; avoid hand-rolled `role` attributes for those patterns.
 
 ## Testing
 
 - `test/cn.test.ts` checks Tailwind conflict merging and configured `cva` output.
-- `test/ui.test.tsx` renders the exported primitives to static markup with `react-dom/server` to check the composable namespaces, roles, labels, state attributes and merged classes.
+- `test/ui.test.tsx` renders the exported primitives to static markup with `react-dom/server` to check the composable namespaces, roles, labels, state attributes and merged classes, including the Sidebar dialog parts, Tree navigation/current-page states and Tooltip shortcut hints.
 - `test/dom/editor.test.tsx` runs in jsdom with Bun's test runner: it mounts the `Editor` component under React 19, checks that one `.ark-editor` and `.ProseMirror` mount and that theme changes sync, and verifies `useTheme` toggles `.dark` and `data-theme`.
-- The playground's wiring, mode switching, code block editing and theme roundtrip are covered by Playwright specs in `packages/e2e/test`.
+- The playground's shell, Pages sidebar, terminal, UI pages, mode switching, code block editing and theme roundtrip are covered by Playwright specs in `packages/e2e/test`.
 
 ## Design decisions
 

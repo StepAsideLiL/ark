@@ -5,9 +5,12 @@ import { Editor } from "../src/react/components/editor.tsx";
 import { Button } from "../src/react/ui/button.tsx";
 import { SegmentedControl } from "../src/react/ui/segmented-control.tsx";
 import { Select } from "../src/react/ui/select.tsx";
+import { Sidebar } from "../src/react/ui/sidebar.tsx";
 import { Tabs } from "../src/react/ui/tabs.tsx";
 import { Toggle } from "../src/react/ui/toggle.tsx";
 import { Toolbar } from "../src/react/ui/toolbar.tsx";
+import { Tooltip } from "../src/react/ui/tooltip.tsx";
+import { Tree } from "../src/react/ui/tree.tsx";
 
 describe("ui components", () => {
   test("Button merges variant, size and caller classes", () => {
@@ -113,5 +116,91 @@ describe("ui components", () => {
     );
     expect(html).toContain('data-testid="custom-editor"');
     expect(html).toContain("editor-host");
+  });
+
+  test("Tree renders a named navigation tree with the current page", () => {
+    const html = renderToStaticMarkup(
+      <Tree.Root
+        aria-label="Packages"
+        items={[
+          {
+            value: "package:@ark/editor",
+            label: "@ark/editor",
+            children: [{ value: "terminal", label: "terminal", href: "/terminal" }],
+          },
+        ]}
+        mode="none"
+        current="terminal"
+      >
+        <Tree.Item value="package:@ark/editor">
+          <Tree.ItemLabel>
+            <Tree.ItemIndicator>›</Tree.ItemIndicator>
+            @ark/editor
+          </Tree.ItemLabel>
+          <Tree.Group>
+            <Tree.Item value="terminal">
+              <Tree.ItemLabel render={<a href="/terminal" />}>terminal</Tree.ItemLabel>
+            </Tree.Item>
+          </Tree.Group>
+        </Tree.Item>
+      </Tree.Root>,
+    );
+    expect(html).toContain('role="tree"');
+    expect(html).toContain('aria-label="Packages"');
+    expect(html).toContain('role="treeitem"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("data-current");
+    expect(html).toContain('href="/terminal"');
+    expect(html).toContain('data-slot="tree-label"');
+  });
+
+  test("Tooltip renders a shortcut hint for its trigger", () => {
+    const html = renderToStaticMarkup(
+      <Tooltip.Root shortcut="p" defaultOpen>
+        <Tooltip.Trigger>Pages</Tooltip.Trigger>
+        <Tooltip.Content>
+          Toggle pages
+          <Tooltip.Shortcut />
+        </Tooltip.Content>
+      </Tooltip.Root>,
+    );
+    expect(html).toContain('role="tooltip"');
+    expect(html).toContain("Toggle pages");
+    expect(html).toContain("Pages");
+    expect(html).toContain("aria-keyshortcuts");
+    expect(html).toContain("data-slot");
+  });
+
+  test("Sidebar composes trigger, modal content, header, body, footer and close", () => {
+    const html = renderToStaticMarkup(
+      <Sidebar.Provider defaultOpen>
+        <Sidebar.Trigger>Pages</Sidebar.Trigger>
+        <Sidebar.Backdrop />
+        <Sidebar.Content>
+          <Sidebar.Header>
+            <div>
+              <Sidebar.Title>Pages</Sidebar.Title>
+              <Sidebar.Description>ARK monorepo playground</Sidebar.Description>
+            </div>
+            <Sidebar.Close aria-label="Close sidebar">×</Sidebar.Close>
+          </Sidebar.Header>
+          <Sidebar.Body>
+            <Sidebar.Group>
+              <Sidebar.GroupLabel>Packages</Sidebar.GroupLabel>
+            </Sidebar.Group>
+          </Sidebar.Body>
+          <Sidebar.Footer>2 packages</Sidebar.Footer>
+        </Sidebar.Content>
+      </Sidebar.Provider>,
+    );
+    expect(html).toContain('data-slot="dialog-trigger"');
+    expect(html).toContain("Pages");
+    expect(html).toContain('data-slot="dialog-backdrop"');
+    expect(html).toContain('data-slot="dialog-content"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-label="Close sidebar"');
+    expect(html).toContain("ARK monorepo playground");
+    expect(html).toContain("Packages");
+    expect(html).toContain("2 packages");
   });
 });
