@@ -7,6 +7,27 @@
       "source": "joe-bell/cva",
       "sourceType": "github"
     },
+    "domain-modeling": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grill-with-docs": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "skill-creator": {
       "commit": "0e1893d47fe889fdf0e31c567e81675104aaab00",
       "computedHash": "5f2e0eaf04da49c61a0eb35f3e1584a5a67555d330f6fa4bdd62bd887310068a",
