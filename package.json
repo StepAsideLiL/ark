@@ -69,7 +69,7 @@
   "scripts": {
     "build": "turbo run build",
     "check": "bun run turbo run lint typecheck test build",
-    "dev": "bun apps/playground/server.ts",
+    "dev:playground": "bun apps/playground/server.ts",
     "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
