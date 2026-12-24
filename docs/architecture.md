@@ -7,7 +7,7 @@ ARK is an agentic workspace for learning, coding and building. It is a Bun, Type
 
 ## Goals
 
-1. **One check command.** `bun run check` runs every workspace's `lint`, `typecheck`, `test` and `build` tasks through Turborepo. Root tool configs and `.opencode/scripts` are covered by `bun run typecheck`; root files are linted and formatted by `bun run lint`.
+1. **One check command.** `bun run check` runs every workspace's `lint`, `typecheck`, `test` and `build` tasks through Turborepo; see [AGENTS.md#commands](../AGENTS.md#commands) for how root files are checked.
 2. **Consistency without repetition.** TypeScript, Oxlint, Oxfmt and Turborepo settings live at the root; packages spread or extend them.
 3. **One version per shared dependency.** Shared versions live in Bun catalogs in the root `package.json`; single-consumer dependencies use a direct version range in their package.
 4. **Local guidance.** Agent instructions live next to the code they describe (`AGENTS.md` at root and in packages/apps).
@@ -20,7 +20,7 @@ ark/
 ├── apps/                  # deployable applications (each has its own AGENTS.md)
 ├── packages/              # shared libraries (each has its own AGENTS.md; e2e is test-only)
 ├── docs/                  # guides loaded into OpenCode
-├── .agents/skills/        # installed agent skills (ui-sdk, cva-best-practices)
+├── .agents/skills/        # installed agent skills (ui-sdk, cva-best-practices, skill-creator)
 ├── .opencode/
 │   ├── opencode.jsonc     # project config for OpenCode
 │   ├── commands/
@@ -34,6 +34,7 @@ ark/
 │   └── extensions.json
 ├── AGENTS.md              # root agent instructions
 ├── README.md
+├── skills-lock.json       # installed skill versions and provenance
 ├── package.json           # workspaces, catalogs, scripts, root devDependencies
 ├── turbo.json             # Turborepo task graph
 ├── bunfig.toml            # Bun config (Tailwind plugin for static dev routes)
@@ -55,20 +56,20 @@ The root `package.json` lists `apps/*` and `packages/*` under `workspaces.packag
 - **`playground`**: React, `react-dom` and their types, `tailwindcss` and `bun-plugin-tailwind` used by `@ark/ui` and `apps/playground`.
 - Single-consumer UI dependencies (`@ui-sdk/core`, `@ui-sdk/react`, `cn`, `cva`) use direct ranges in `packages/ui/package.json`.
 
-Packages reference cataloged dependencies with `"catalog:"` or `"catalog:<name>"` rather than a hard-coded version. `bun add --catalog <pkg>` (or `--catalog=testing`) adds an entry and writes the reference. Upgrades become one edit in the root `package.json` followed by `bun install`.
+Packages reference cataloged dependencies with `"catalog:"` or `"catalog:<name>"` rather than a hard-coded version, so an upgrade is one edit in the root `package.json` followed by `bun install`. See [workflow.md#adding-dependencies](./workflow.md#adding-dependencies) for adding a dependency.
 
 ### Turborepo
 
 `turbo.json` defines the task graph:
 
-| Task        | Depends on | Notes                                                                     |
-| ----------- | ---------- | ------------------------------------------------------------------------- |
-| `build`     | `^build`   | Emits `dist/` for each package that defines a build script                |
-| `typecheck` | —          | Runs each workspace's `typecheck` script                                  |
-| `lint`      | —          | Runs each workspace's `lint` script (Oxlint fix + Oxfmt write + check)    |
-| `test`      | —          | Runs each workspace's `test` script (Bun tests; Playwright in `@ark/e2e`) |
-| `test:e2e`  | `^build`   | Uncached Playwright task for `@ark/e2e`                                   |
-| `dev`       | —          | Persistent, never cached                                                  |
+| Task        | Depends on | Notes                                                                                     |
+| ----------- | ---------- | ----------------------------------------------------------------------------------------- |
+| `build`     | `^build`   | Emits `dist/` for each workspace that defines a build script                              |
+| `typecheck` | —          | Runs each workspace's `typecheck` script                                                  |
+| `lint`      | —          | Runs each workspace's `lint` script (Oxlint fix + Oxfmt write + check)                    |
+| `test`      | —          | Runs each workspace's `test` script (Bun tests; Playwright in `@ark/e2e`)                 |
+| `test:e2e`  | `^build`   | Uncached Playwright task for `@ark/e2e`                                                   |
+| `dev`       | —          | Persistent, never cached; workspace `dev` scripts (editor build watch, playground server) |
 
 Root scripts call Turbo for workspace tasks and run root-level tools directly where needed: root `lint` runs Oxlint/Oxfmt over the repo, and root `typecheck` adds `tsc --noEmit -p tsconfig.json` for the root tool configs and `.opencode/scripts`. Turborepo does not execute root package scripts as tasks, so there is no recursion.
 
@@ -76,11 +77,10 @@ Root scripts call Turbo for workspace tasks and run root-level tools directly wh
 
 ### TypeScript
 
-- `tsconfig.base.json` holds shared strict options (`strict`, `noUncheckedIndexedAccess`, unused checks, `verbatimModuleSyntax`, `module: Preserve`, bundler resolution, `noEmit` and related flags); read it for the full list.
-- `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` let source files import with `.ts` extensions (which Bun runs directly), while `tsc` rewrites those specifiers to `.js` when emitting a build.
-- `noEmit` is on in the base config, so type checking never writes files.
-- Root `tsconfig.json` includes `oxlint.config.ts`, `oxfmt.config.ts` and `.opencode/scripts/**/*.ts` with `types: ["bun"]`, so tool configs and OpenCode scripts are typechecked.
-- Each package's `tsconfig.json` includes `src` (where present), tests and tool configs. Library packages also have `tsconfig.build.json`, which emits declarations and source maps from `src/` only; `@ark/playground` builds with `Bun.build` and `@ark/e2e` typechecks without a build.
+- `tsconfig.base.json` holds the shared strict compiler options, `.ts` import rewriting and bundler resolution; read it for the flags.
+- `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` let source files import with `.ts` extensions (which Bun runs directly), while `tsc` rewrites those specifiers to `.js` when emitting a build. `noEmit` is on in the base config, so type checking never writes files.
+- Root `tsconfig.json` typechecks the tool configs and `.opencode/scripts/**/*.ts`.
+- Each workspace's `tsconfig.json` includes its source, tests and package/app config files. Library packages also have `tsconfig.build.json`, which emits JS, declarations and source maps from `src/` only; `@ark/playground` builds with `Bun.build` and `@ark/e2e` has no build.
 
 ### Package exports and build output
 
@@ -112,22 +112,21 @@ TypeScript config files for Oxlint and Oxfmt are executed by Node.js, which is w
 
 Use **Tailwind CSS** and `@ark/ui` for application and playground UI styling. Package-specific API, subpaths, theme tokens, ui-sdk/cva rules and tests live in `packages/ui/AGENTS.md` and `packages/ui/docs/architecture.md`.
 
-- `@ark/ui` is the shared React 19 UI package: it wraps used `@ui-sdk/react/*` primitives as composable namespaces (for example `Select.Root`), adds the React `Editor` component over `@ark/editor`, hooks (`useEditor`, `useTheme`), `cn` + configured `cva`, and the Tailwind entry `@ark/ui/react/style/global.css`.
+- `@ark/ui` is the shared React 19 UI package: ui-sdk wrappers, the React `Editor` component over `@ark/editor`, hooks (`useEditor`, `useTheme`), `cn` + configured `cva`, and the Tailwind entry `@ark/ui/react/style/global.css`.
 - Apps import `@ark/ui/react/style/global.css` once. Its import order is `@ui-sdk/core/layer.css`, `@ark/editor/style.css`, `tailwindcss`, then `@ui-sdk/core/web.css` with `layer(components)`; light/dark theme tokens and ui-sdk token mappings live there.
 - `useTheme` toggles `.dark` and `data-theme` on `<html>`: `.dark` switches the Tailwind tokens, while `data-theme` also drives `@ark/editor`'s theme.
-- Tailwind is CSS-first (v4); do not add `tailwind.config.js` unless a feature genuinely needs it. `bun-plugin-tailwind` is wired in the root `bunfig.toml` under `[serve.static] plugins = ["bun-plugin-tailwind"]` for the Bun dev server (which runs from the repo root so workspace files are watched) and passed to `Bun.build({ plugins: [tailwindPlugin] })` in app builds (`apps/playground/build.ts`).
-- UI dependencies (`@ui-sdk/react`, `@ui-sdk/core`, `cn`, `cva`) belong to `@ark/ui` as direct ranges. React, React DOM, Tailwind and `bun-plugin-tailwind` versions come from the `playground` catalog; use that catalog reference rather than hard-coding versions.
+- Tailwind is CSS-first (v4); do not add `tailwind.config.js` unless a feature genuinely needs it. `bun-plugin-tailwind` is wired in `bunfig.toml` under `[serve.static] plugins = ["bun-plugin-tailwind"]` for the Bun dev server and passed to `Bun.build({ plugins: [tailwindPlugin] })` in `apps/playground/build.ts`.
+- UI dependencies (`@ui-sdk/react`, `@ui-sdk/core`, `cn`, `cva`) use direct ranges in `packages/ui/package.json`. React, React DOM, Tailwind and `bun-plugin-tailwind` versions come from the `playground` catalog.
 - `@ark/editor/style.css` is plain CSS driven by CSS custom properties and must not use Tailwind directives or React, so consumers can use it with or without Tailwind.
-- ui-sdk and cva agent context lives in `packages/ui/AGENTS.md`, with skills installed under `.agents/skills/` (`ui-sdk`, `cva-best-practices`).
 
 ### Testing
 
-Tests live in a top-level `test/` directory in each workspace, never in `src/`:
+Tests live under each workspace's `test/` directory, never in `src/`:
 
-- `test/*.test.ts` — unit tests run by Bun's built-in test runner (`bun:test`).
+- `test/**/*.test.ts` or `test/**/*.test.tsx` (React) — unit tests run by Bun's built-in runner (`bun:test`). Subfolders such as `test/unit/` and `test/dom/` keep larger suites organized.
 - `packages/e2e/test/*.spec.ts` — end-to-end specs run by Playwright in `@ark/e2e`.
 
-`src/` holds production code only. Each workspace's `tsconfig.json` includes `test/`, so tests are typechecked and linted like source files, while library `tsconfig.build.json` configs compile only `src/` into `dist/`. No unit test framework dependency is needed.
+Workspace `tsconfig.json` files include `test/`, so tests are typechecked and linted like source files, while library `tsconfig.build.json` configs compile only `src/` into `dist/`. No unit test framework dependency is needed.
 
 ### OpenCode
 
@@ -137,7 +136,7 @@ Tests live in a top-level `test/` directory in each workspace, never in `src/`:
 - `formatter` enables Oxfmt and disables Prettier/Biome.
 - `watcher.ignore` hides dependencies, build output and caches.
 - `permissions` ask before `git push` and running the package generator; `mcp` exposes Playwright browser automation tools.
-- `.agents/skills/` holds repo-installed agent skills, currently `ui-sdk` and `cva-best-practices` for work in `packages/ui`; `packages/ui/AGENTS.md` tells agents to follow them and read the installed ui-sdk docs.
+- `.agents/skills/` holds repo-installed agent skills locked in `skills-lock.json`: `ui-sdk` and `cva-best-practices` for work in `packages/ui`, and `skill-creator` for creating or updating skills. `packages/ui/AGENTS.md` tells agents to follow the ui-sdk skills and read the installed ui-sdk docs.
 
 Project commands live in `.opencode/commands/` (`/create-package`, `/tidy-agent-docs`, `/commit`); see the command table in `docs/workflow.md#opencode`. Helper logic lives in `.opencode/scripts/` so commands stay short and deterministic.
 
@@ -178,18 +177,18 @@ Library package scripts:
 | `test`      | `bun test`                                                 |
 | `build`     | `tsc -p tsconfig.build.json`                               |
 
-`@ark/e2e` is the test-only exception: it has `AGENTS.md`, `README.md`, `playwright.config.ts` and `test/`, with `typecheck`, `lint` and `test` scripts but no `src/`, `docs/architecture.md` or `build`. Apps such as `@ark/playground` define `build`, `typecheck`, `lint` and `test` scripts but use their own app entry points and build pipeline.
+`@ark/e2e` is the test-only exception: it has `AGENTS.md`, `README.md`, `playwright.config.ts` and `test/`, with `typecheck`, `lint` and `test` scripts but no `src/`, `docs/architecture.md` or `build`. Apps such as `@ark/playground` define `build`, `typecheck`, `lint`, `test` and `dev` scripts but use their own app entry points and build pipeline.
 
 ## Extending the workspace
 
-Packages and apps are created only on explicit instruction. Agents must not run the generator or add anything under `packages/*` or `apps/*` on their own initiative, and must not scaffold placeholder workspaces to make a failing check pass; report the missing workspace and ask instead. `/create-package` (or the generator command) is the sanctioned path for a new library package; creation and dependency steps are in `docs/workflow.md`.
+Packages and apps are created only on explicit instruction (see [AGENTS.md#rules](../AGENTS.md#rules)); never scaffold placeholder workspaces to make a failing check pass. `/create-package` and the generator command are the sanctioned path for a new library package; steps are in [workflow.md#creating-a-package](./workflow.md#creating-a-package).
 
-- **New app:** only when the user explicitly requests one; follow `apps/playground` conventions with `AGENTS.md`, `README.md`, and `build`/`typecheck`/`lint`/`test` scripts. Apps depend on packages, never the reverse.
-- **New dependency:** ask first, then add a shared version to a root catalog or a direct range to a single consuming package.
+- **New app:** only when the user explicitly requests one; follow `apps/playground` conventions (`AGENTS.md`, `README.md`, own entry points and `build`/`typecheck`/`lint`/`test`/`dev` scripts). Apps depend on packages, never the reverse.
+- **New dependency:** ask first, then add a shared version to a root catalog or a direct range to a single consuming package ([workflow.md#adding-dependencies](./workflow.md#adding-dependencies)).
 - **New shared tool:** add its version to the default catalog and its config to the root, then have package configs extend it.
 
 ## Non-goals and open decisions
 
-- Browser bundling uses Bun's built-in HTML bundler and dev server (`Bun.serve` HTML imports plus `bun build`), as demonstrated by `apps/playground`. Other apps can follow the same approach when they need browser bundling.
+- Browser bundling uses Bun's built-in HTML bundler and dev server (`Bun.serve` HTML imports plus `Bun.build`), as demonstrated by `apps/playground`. Other apps can follow the same approach when they need browser bundling.
 - Packages are private and consume source directly. If a package must be published, switch its `exports` to `dist/` and add publishing configuration, while keeping Turbo's `build` dependency.
 - No CI workflow is committed yet; the intended CI entry point is `bun install --frozen-lockfile && bun run check`.
