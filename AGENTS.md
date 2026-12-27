@@ -18,12 +18,12 @@
 
 ## Layout
 
-- `apps/*` deployable apps (`apps/playground` is the Bun + React playground for `@ark/editor` and `@ark/ui`); `packages/*` shared libraries (`packages/e2e` holds Playwright specs)
+- `apps/*` deployable apps (`apps/playground` is the Bun + React playground for `@ark/editor`, `@ark/shape` and `@ark/ui`); `packages/*` shared libraries (`packages/e2e` holds Playwright specs)
 - `docs/*` detailed guides: `docs/architecture.md`, `docs/workflow.md`, `docs/commit-conventions.md`
 - Standard library packages (created by `/create-package`) use `src/` (production, public entry `src/index.ts`), `test/`, `docs/architecture.md`, `AGENTS.md`, `README.md`, `package.json`, `tsconfig.json`, `tsconfig.build.json`, `oxlint.config.ts` and `oxfmt.config.ts`; see `docs/architecture.md#package-contract`
 - Root configs: `package.json` (workspaces, catalogs, scripts), `bunfig.toml` (Tailwind plugin for Bun's static dev server), `tsconfig.base.json`, `tsconfig.json` (typechecks tool configs and `.opencode/scripts/**/*.ts`), `turbo.json`, `oxlint.config.ts`, `oxfmt.config.ts`
 - `.opencode/` OpenCode project config, commands (`commands/*.md`) and helper scripts (`scripts/*.ts`)
-- `.agents/skills/` installed agent skills (`ui-sdk`, `cva-best-practices`, `skill-creator`), locked by `skills-lock.json`; follow `ui-sdk` and `cva-best-practices` when working in `packages/ui`
+- `.agents/skills/` installed agent skills; `skills-lock.json` lists them and their sources. Follow `ui-sdk` and `cva-best-practices` when working in `packages/ui`; discussion commands use `grill-with-docs`, `grilling` and `domain-modeling`
 - `packages/ui` is `@ark/ui`, the shared React 19 + ui-sdk + Tailwind CSS + cva component library consumed by apps through `@ark/ui/react/*` subpaths; read `packages/ui/AGENTS.md` before using ui-sdk
 - `.vscode/` shared editor settings and recommended extensions
 - `apps/<name>/AGENTS.md` and `packages/<name>/AGENTS.md` hold local guidance

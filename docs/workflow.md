@@ -108,13 +108,13 @@ Package-level `oxlint.config.ts` and `oxfmt.config.ts` spread the root config ob
 
 Project configuration lives in `.opencode/opencode.jsonc`; see [architecture.md#opencode](./architecture.md#opencode) for details. Commands live in `.opencode/commands/` and are invoked in the TUI:
 
-| Command                                        | Purpose                                                |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| `/create-package <package-name> <description>` | Scaffold, format, register and verify a package        |
-| `/tidy-agent-docs`                             | Review agent docs against the code and tighten them    |
-| `/commit`                                      | Create Conventional Commit(s) from current changes     |
-| `/discussion`                                  | Enter discussion mode: grill, plan and write only docs |
-| `/implement`                                   | Leave a completed discussion and implement the plan    |
+| Command                                        | Purpose                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------- |
+| `/create-package <package-name> <description>` | Scaffold, format, register and verify a package                 |
+| `/tidy-agent-docs`                             | Review agent docs against the code and tighten them             |
+| `/commit`                                      | Create Conventional Commit(s) from current changes              |
+| `/discussion`                                  | Discussion mode: grill, write docs and `implementation-todo.md` |
+| `/implement`                                   | Implement the plan in `implementation-todo.md`                  |
 
 ## Committing
 
