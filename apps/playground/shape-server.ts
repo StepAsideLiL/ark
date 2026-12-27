@@ -20,6 +20,10 @@ import {
 
 type ShapeStoreInstance = ShapeStore;
 
+export interface ShapeApiHandlerOptions {
+  migrationsFolder?: string;
+}
+
 function jsonResponse(data: unknown, status = 200): Response {
   return Response.json(data, { status });
 }
@@ -210,8 +214,10 @@ function parseQuery(url: URL): QueryNotesInput {
   return query;
 }
 
-export function createShapeApiHandler(): (request: Request) => Promise<Response> {
-  const store = openShapeStore({ file: ":memory:" });
+export function createShapeApiHandler(
+  options: ShapeApiHandlerOptions = {},
+): (request: Request) => Promise<Response> {
+  const store = openShapeStore({ file: ":memory:", migrationsFolder: options.migrationsFolder });
   seedDemoStore(store);
 
   return async (request: Request): Promise<Response> => {

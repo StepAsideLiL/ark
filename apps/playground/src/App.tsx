@@ -10,24 +10,20 @@ import { EditorPage } from "./pages/editor-page";
 import { ShapePage } from "./pages/shape-page";
 import { TerminalPage } from "./pages/terminal-page";
 import { UiPage } from "./pages/ui-page";
-import { isUiPage, pathForPage, resolvePlaygroundPage, titleForPage } from "./routes";
+import {
+  canonicalPathname,
+  isUiPage,
+  pathForPage,
+  resolvePlaygroundPage,
+  titleForPathname,
+} from "./routes";
 
-function readCanonicalPathname(): string {
-  const pathname = window.location.pathname;
-  const page = resolvePlaygroundPage(pathname);
-  const canonicalPath = page ? pathForPage(page) : null;
-  if (canonicalPath && canonicalPath !== pathname) {
-    window.history.replaceState(null, "", canonicalPath);
-    return canonicalPath;
-  }
-  return pathname;
+export interface AppProps {
+  /** Pathname rendered on the server (or read from the browser on first load). */
+  initialPathname?: string;
 }
 
 function NotFoundPage() {
-  useEffect(() => {
-    document.title = "Page not found · ARK Playground";
-  }, []);
-
   return (
     <PageShell
       breadcrumb="ARK Playground"
@@ -48,14 +44,26 @@ function NotFoundPage() {
   );
 }
 
-export function App() {
+function canonicalizeBrowserPathname(): string {
+  const canonical = canonicalPathname(window.location.pathname);
+  if (canonical !== window.location.pathname) {
+    window.history.replaceState(null, "", canonical);
+  }
+  return canonical;
+}
+
+export function App({ initialPathname = "/" }: AppProps) {
   const { theme, toggleTheme } = useTheme();
-  const [pathname, setPathname] = useState(readCanonicalPathname);
+  const [pathname, setPathname] = useState(initialPathname);
   const page = resolvePlaygroundPage(pathname);
 
   useEffect(() => {
+    setPathname(canonicalizeBrowserPathname());
+  }, []);
+
+  useEffect(() => {
     const handlePopState = () => {
-      setPathname(readCanonicalPathname());
+      setPathname(canonicalizeBrowserPathname());
     };
     window.addEventListener("popstate", handlePopState);
     return () => {
@@ -73,10 +81,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (page) {
-      document.title = titleForPage(page);
-    }
-  }, [page]);
+    document.title = titleForPathname(pathname);
+  }, [pathname]);
 
   let content: ReactNode;
   if (page === "editor") {

@@ -189,7 +189,7 @@ export function TerminalPage({ onNavigate }: TerminalPageProps) {
   const [cleared, setCleared] = useState(false);
   const [completionHint, setCompletionHint] = useState<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
-  const [loginTime] = useState(() => formatLoginTime(new Date()));
+  const [loginTime, setLoginTime] = useState("");
 
   const editorRef = useRef<Editor | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -197,6 +197,10 @@ export function TerminalPage({ onNavigate }: TerminalPageProps) {
   const historyIndexRef = useRef<number | null>(null);
   const draftRef = useRef("");
   const navigateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setLoginTime(formatLoginTime(new Date()));
+  }, []);
 
   useEffect(
     () => () => {
@@ -496,7 +500,7 @@ export function TerminalPage({ onNavigate }: TerminalPageProps) {
           ref={scrollRef}
           data-testid="terminal-scrollback"
           onClick={handleSurfaceClick}
-          className="min-h-72 flex-1 [scrollbar-width:thin] [scrollbar-color:#7c6576_#300a24] overflow-auto bg-[#300a24] p-4 font-mono text-[12px] leading-6 text-[#eeeeec] selection:bg-[#c9a7c180] selection:text-white sm:p-5 sm:text-[13px] md:text-sm"
+          className="min-h-72 flex-1 scrollbar-thin [scrollbar-color:#7c6576_#300a24] overflow-auto bg-[#300a24] p-4 font-mono text-[12px] leading-6 text-[#eeeeec] selection:bg-[#c9a7c180] selection:text-white sm:p-5 sm:text-[13px] md:text-sm"
         >
           {!cleared && <WelcomeBanner loginTime={loginTime} />}
 

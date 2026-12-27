@@ -1,7 +1,10 @@
 import { dlopen, FFIType } from "bun:ffi";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import index from "./index.html";
 import { createShapeApiHandler } from "./shape-server";
+import { createPlaygroundPageHandler, SSR_SHELL_PATH } from "./ssr-server";
 
 const DEFAULT_PORT = 3000;
 
@@ -40,26 +43,67 @@ restoreConsoleCtrlHandling();
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
+// A built server keeps Bun's HTML bundle manifest (server JS/CSS/HTML) and
+// Shape migrations next to server.js; resolve those relative paths from there.
+if (!isDevelopment && process.cwd() !== import.meta.dir) {
+  process.chdir(import.meta.dir);
+}
+
 const placeholderPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
   "base64",
 );
 
-const shapeApi = createShapeApiHandler();
+function resolveShapeMigrationsFolder(): string {
+  const bundled = fileURLToPath(new URL("./drizzle", import.meta.url));
+  if (existsSync(bundled)) {
+    return bundled;
+  }
+  return fileURLToPath(new URL("../../packages/shape/drizzle", import.meta.url));
+}
+
+const shapeApi = createShapeApiHandler({
+  migrationsFolder: resolveShapeMigrationsFolder(),
+});
+
+let productionShellHtml: Promise<string> | undefined;
+
+const pageHandler = createPlaygroundPageHandler({
+  getShellHtml: async (server) => {
+    const loadShell = async (): Promise<string> => {
+      const response = await fetch(new URL(SSR_SHELL_PATH, server.url));
+      if (!response.ok) {
+        throw new Error(`SSR shell request failed with status ${response.status}`);
+      }
+      return response.text();
+    };
+
+    if (isDevelopment) {
+      return loadShell();
+    }
+
+    productionShellHtml ??= loadShell();
+    try {
+      return await productionShellHtml;
+    } catch (error) {
+      productionShellHtml = undefined;
+      throw error;
+    }
+  },
+});
 
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: readPort(),
-  development: isDevelopment,
+  development: isDevelopment ? { hmr: true, console: true } : false,
   routes: {
-    "/": index,
-    "/terminal": index,
-    "/terminal/": index,
-    "/editor": index,
-    "/editor/": index,
+    // Bun processes this HTML shell with its bundler (dev asset URLs and HMR in
+    // development, a prebuilt manifest in production). SSR splices React markup
+    // into its #root container before returning the response.
+    [SSR_SHELL_PATH]: index,
     "/api/shape/*": shapeApi,
-    // Client-side router fallback so unknown paths render the playground's not-found page.
-    "/*": index,
+    // SSR page handler; unknown paths still render the not-found page and hydrate.
+    "/*": pageHandler,
     "/favicon.ico": () => new Response(null, { status: 204 }),
     // Relative image used by the starter markdown fixtures in the playground.
     "/logo.png": () => new Response(placeholderPng, { headers: { "Content-Type": "image/png" } }),

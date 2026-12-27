@@ -2,7 +2,7 @@
   "name": "@ark/playground",
   "version": "0.0.0",
   "private": true,
-  "description": "Bun + React playground for the ARK editor package.",
+  "description": "Playground for ARK.",
   "type": "module",
   "scripts": {
     "build": "bun build.ts",

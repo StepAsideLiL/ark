@@ -1,12 +1,15 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  canonicalPathname,
   isUiPage,
+  NOT_FOUND_TITLE,
   pathForPage,
   playgroundRoutes,
   resolvePlaygroundPage,
   routeForPage,
   titleForPage,
+  titleForPathname,
 } from "../src/routes";
 
 describe("playground routes", () => {
@@ -60,5 +63,14 @@ describe("playground routes", () => {
     expect(titleForPage("ui/button")).toBe("Button · @ark/ui · ARK Playground");
     expect(isUiPage("ui/tabs")).toBe(true);
     expect(isUiPage("editor")).toBe(false);
+  });
+
+  test("resolves titles and canonical paths for SSR", () => {
+    expect(titleForPathname("/terminal")).toBe("Terminal · @ark/editor · ARK Playground");
+    expect(titleForPathname("/")).toBe("Terminal · @ark/editor · ARK Playground");
+    expect(titleForPathname("/ternimal")).toBe(NOT_FOUND_TITLE);
+    expect(canonicalPathname("/")).toBe("/terminal");
+    expect(canonicalPathname("/editor/")).toBe("/editor");
+    expect(canonicalPathname("/ternimal")).toBe("/ternimal");
   });
 });

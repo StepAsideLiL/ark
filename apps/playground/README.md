@@ -1,3 +1,3 @@
 # @ark/playground
 
-Bun + React playground for `@ark/editor`, `@ark/shape` and `@ark/ui`, composed with `@ark/ui`.
+Bun fullstack + SSR playground for `@ark/editor`, `@ark/shape` and `@ark/ui`, composed with `@ark/ui`.

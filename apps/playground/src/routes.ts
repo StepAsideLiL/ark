@@ -90,9 +90,16 @@ export function routeForPage(page: PlaygroundPage): PlaygroundRoute {
   return route;
 }
 
+export const NOT_FOUND_TITLE = "Page not found · ARK Playground";
+
 export function titleForPage(page: PlaygroundPage): string {
   const route = routeForPage(page);
   return `${route.title} · ${route.package} · ARK Playground`;
+}
+
+export function titleForPathname(pathname: string): string {
+  const page = resolvePlaygroundPage(pathname);
+  return page ? titleForPage(page) : NOT_FOUND_TITLE;
 }
 
 /** Map a pathname to a playground page; `/` is the terminal landing page. */
@@ -107,4 +114,10 @@ export function resolvePlaygroundPage(pathname: string): PlaygroundPage | null {
 /** Canonical path for a playground page. */
 export function pathForPage(page: PlaygroundPage): `/${PlaygroundPage}` {
   return `/${page}`;
+}
+
+/** Canonical URL path for a known page; unknown paths are left untouched. */
+export function canonicalPathname(pathname: string): string {
+  const page = resolvePlaygroundPage(pathname);
+  return page ? pathForPage(page) : pathname;
 }

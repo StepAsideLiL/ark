@@ -31,6 +31,21 @@ test.describe("playground shell", () => {
     expect(consoleErrors, "console.error messages during load").toEqual([]);
   });
 
+  test("server-renders page markup, title and assets before hydration", async ({ request }) => {
+    const response = await request.get("/terminal");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/html");
+    const html = await response.text();
+    expect(html).toContain('<div id="root">');
+    expect(html).toContain("Ubuntu 24.04 LTS");
+    expect(html).toContain("<title>Terminal · @ark/editor · ARK Playground</title>");
+    expect(html).toMatch(/<script[^>]+src=/);
+
+    const notFound = await request.get("/ternimal");
+    expect(notFound.status()).toBe(404);
+    expect(await notFound.text()).toContain("Page not found");
+  });
+
   test("shows a not-found page for unknown routes and links back through Pages", async ({
     page,
   }) => {
