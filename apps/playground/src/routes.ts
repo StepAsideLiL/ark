@@ -1,8 +1,8 @@
-export type PlaygroundPackage = "@ark/editor" | "@ark/ui";
+export type PlaygroundPackage = "@ark/editor" | "@ark/shape" | "@ark/ui";
 
 export type UiPageId = "button" | "segmented-control" | "select" | "tabs" | "toggle" | "toolbar";
 
-export type PlaygroundPage = "editor" | "terminal" | `ui/${UiPageId}`;
+export type PlaygroundPage = "editor" | "terminal" | "shape" | `ui/${UiPageId}`;
 
 export interface PlaygroundRoute {
   id: PlaygroundPage;
@@ -26,6 +26,13 @@ export const playgroundRoutes: readonly PlaygroundRoute[] = [
     label: "terminal",
     title: "Terminal",
     path: "/terminal",
+  },
+  {
+    id: "shape",
+    package: "@ark/shape",
+    label: "shape",
+    title: "Shape",
+    path: "/shape",
   },
   {
     id: "ui/button",

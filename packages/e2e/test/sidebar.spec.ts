@@ -139,6 +139,8 @@ test.describe("playground pages sidebar", () => {
         "@ark/editor",
         "editor/",
         "terminal",
+        "@ark/shape",
+        "shape",
         "@ark/ui",
         "button",
         "segmented-control",

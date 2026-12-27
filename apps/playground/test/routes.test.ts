@@ -10,12 +10,14 @@ import {
 } from "../src/routes";
 
 describe("playground routes", () => {
-  test("maps the landing, terminal and editor paths", () => {
+  test("maps the landing, terminal, editor and shape paths", () => {
     expect(resolvePlaygroundPage("/")).toBe("terminal");
     expect(resolvePlaygroundPage("/terminal")).toBe("terminal");
     expect(resolvePlaygroundPage("/terminal/")).toBe("terminal");
     expect(resolvePlaygroundPage("/editor")).toBe("editor");
     expect(resolvePlaygroundPage("/editor/")).toBe("editor");
+    expect(resolvePlaygroundPage("/shape")).toBe("shape");
+    expect(resolvePlaygroundPage("/shape/")).toBe("shape");
   });
 
   test("maps @ark/ui component pages", () => {
@@ -36,6 +38,7 @@ describe("playground routes", () => {
   test("builds canonical page paths", () => {
     expect(pathForPage("terminal")).toBe("/terminal");
     expect(pathForPage("editor")).toBe("/editor");
+    expect(pathForPage("shape")).toBe("/shape");
     expect(pathForPage("ui/button")).toBe("/ui/button");
   });
 
@@ -43,6 +46,7 @@ describe("playground routes", () => {
     expect(playgroundRoutes.map((route) => route.id)).toEqual([
       "editor",
       "terminal",
+      "shape",
       "ui/button",
       "ui/segmented-control",
       "ui/select",
@@ -51,6 +55,7 @@ describe("playground routes", () => {
       "ui/toolbar",
     ]);
     expect(routeForPage("editor").label).toBe("editor/");
+    expect(routeForPage("shape").package).toBe("@ark/shape");
     expect(routeForPage("ui/toolbar").package).toBe("@ark/ui");
     expect(titleForPage("ui/button")).toBe("Button · @ark/ui · ARK Playground");
     expect(isUiPage("ui/tabs")).toBe(true);

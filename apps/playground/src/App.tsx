@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PageShell } from "./components/page-shell";
 import { PagesSidebar } from "./components/pages-sidebar";
 import { EditorPage } from "./pages/editor-page";
+import { ShapePage } from "./pages/shape-page";
 import { TerminalPage } from "./pages/terminal-page";
 import { UiPage } from "./pages/ui-page";
 import { isUiPage, pathForPage, resolvePlaygroundPage, titleForPage } from "./routes";
@@ -82,6 +83,8 @@ export function App() {
     content = <EditorPage theme={theme} />;
   } else if (page === "terminal") {
     content = <TerminalPage onNavigate={navigate} />;
+  } else if (page === "shape") {
+    content = <ShapePage />;
   } else if (page && isUiPage(page)) {
     content = <UiPage page={page.slice(3) as UiPageId} />;
   } else {

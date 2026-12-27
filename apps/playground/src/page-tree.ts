@@ -7,7 +7,11 @@ export interface PageTreeNode extends TreeItemData {
   page?: PlaygroundPage;
 }
 
-export const pageTreePackages: readonly PlaygroundPackage[] = ["@ark/editor", "@ark/ui"];
+export const pageTreePackages: readonly PlaygroundPackage[] = [
+  "@ark/editor",
+  "@ark/shape",
+  "@ark/ui",
+];
 
 export const pageTreePackageValues: readonly string[] = pageTreePackages.map(
   (packageName) => `package:${packageName}`,

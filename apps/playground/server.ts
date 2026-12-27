@@ -1,6 +1,7 @@
 import { dlopen, FFIType } from "bun:ffi";
 
 import index from "./index.html";
+import { createShapeApiHandler } from "./shape-server";
 
 const DEFAULT_PORT = 3000;
 
@@ -44,6 +45,8 @@ const placeholderPng = Buffer.from(
   "base64",
 );
 
+const shapeApi = createShapeApiHandler();
+
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: readPort(),
@@ -54,6 +57,7 @@ const server = Bun.serve({
     "/terminal/": index,
     "/editor": index,
     "/editor/": index,
+    "/api/shape/*": shapeApi,
     // Client-side router fallback so unknown paths render the playground's not-found page.
     "/*": index,
     "/favicon.ico": () => new Response(null, { status: 204 }),
