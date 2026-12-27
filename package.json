@@ -11,6 +11,7 @@
     "catalog": {
       "oxfmt": "^0.84.0",
       "oxlint": "^1.99.0",
+      "oxlint-tailwindcss": "^1.18.0",
       "turbo": "^2.11.17",
       "typescript": "^7.1.2"
     },
@@ -68,7 +69,7 @@
   "type": "module",
   "scripts": {
     "build": "turbo run build",
-    "check": "bun run turbo run lint typecheck test build",
+    "check": "bun run turbo run lint && bun run turbo run typecheck build && bun run turbo run test",
     "dev:playground": "bun apps/playground/server.ts",
     "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
     "test": "turbo run test",
@@ -80,6 +81,7 @@
     "bun-plugin-tailwind": "catalog:playground",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-tailwindcss": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"
   },

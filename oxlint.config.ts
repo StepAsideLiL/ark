@@ -1,7 +1,13 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "oxlint";
+
+const tailwindEntryPoint = fileURLToPath(
+  new URL("packages/ui/src/react/style/global.css", import.meta.url),
+);
 
 export default defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
+  jsPlugins: ["oxlint-tailwindcss"],
   categories: {
     correctness: "error",
     suspicious: "warn",
@@ -14,6 +20,11 @@ export default defineConfig({
   globals: {
     Bun: "readonly",
   },
+  settings: {
+    tailwindcss: {
+      entryPoint: tailwindEntryPoint,
+    },
+  },
   rules: {
     "eslint/eqeqeq": ["error", "always"],
     "eslint/no-console": "warn",
@@ -25,6 +36,10 @@ export default defineConfig({
     ],
     "typescript/no-explicit-any": "warn",
     "unicorn/prefer-node-protocol": "error",
+    "tailwindcss/enforce-canonical": "warn",
+    "tailwindcss/no-conflicting-classes": "error",
+    // Non-Tailwind marker class on the Editor host.
+    "tailwindcss/no-unknown-classes": ["error", { allowlist: ["editor-host"] }],
   },
   overrides: [
     {

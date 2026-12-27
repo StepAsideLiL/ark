@@ -4,7 +4,7 @@
   "editor.formatOnSave": true,
   "editor.formatOnSaveMode": "file",
   "editor.codeActionsOnSave": {
-    "source.fixAll.oxc": "explicit"
+    "source.fixAll.oxc": "always"
   },
 
   // Oxc settings. Leave config paths unset so nested package configs are discovered.
@@ -37,8 +37,10 @@
   "files.trimTrailingWhitespace": true,
   "editor.tabSize": 2,
 
-  // Tailwind CSS IntelliSense helpers.
+  // Tailwind CSS IntelliSense helpers. Canonical class diagnostics and fixes
+  // are owned by Oxlint's tailwindcss/enforce-canonical rule.
   "tailwindCSS.classFunctions": ["clsx", "cn", "cva", "tw"],
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore",
   "files.associations": {
     "*.css": "tailwindcss"
   },
