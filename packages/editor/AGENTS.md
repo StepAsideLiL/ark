@@ -14,7 +14,7 @@
 - `src/core/` holds host API (`Editor`, `createEditor`), extension contracts/resolver, event emitter and surface types
 - `src/convert/` holds markdown/HTML format IO (with HTML sanitization) and mdast <-> ProseMirror converter engines
 - `src/rich/` holds the ProseMirror surface, keymap helpers, lazy code-block NodeView and CSS
-- `src/code/` holds the CodeMirror surface and embedded code-block NodeView; only this directory imports `@codemirror/*`
+- `src/code/` holds the CodeMirror surface and embedded code-block NodeView; in `src/`, only this directory imports `@codemirror/*`
 - `src/extensions/` holds one file per starter extension with its schema and converter entries; `index.ts` exports factories and `starterKit()`
 - `test/index.test.ts` checks root entry exports; `test/unit/*.test.ts` (node), `test/dom/*.test.ts` (jsdom via `test/helpers/dom.ts`), `test/fixtures/*.md` (markdown roundtrip corpus)
 - `docs/architecture.md` explains package design, public API and known limitations; `README.md` is a short package summary

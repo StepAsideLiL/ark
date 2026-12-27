@@ -16,13 +16,13 @@
 - `drizzle.config.ts` configures `drizzle-kit` migrations
 - `docs/architecture.md` explains this package's design and public API
 - `tsconfig.json` typechecks the package; `tsconfig.build.json` emits `dist/`
-- `oxlint.config.ts` and `oxfmt.config.ts` extend the shared root configs
+- `oxlint.config.ts` and `oxfmt.config.ts` spread the shared root configs
 - Shared dependency versions come from the Bun catalogs in the root `package.json`
 
 ## Rules
 
 - Import other workspace packages only through their public entry point
-- Dependencies flow apps → packages; this package must not import from `apps/*`
+- Dependencies flow from apps to packages and between packages, never from packages to apps; this package must not import from `apps/*`
 - Use `catalog:` versions for shared dependencies; ask before adding new dependencies or catalog entries
 - Never create new packages or apps without an explicit user message or command
 - Put tests in `test/*.test.ts`, never in `src/`

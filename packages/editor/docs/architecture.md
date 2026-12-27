@@ -12,7 +12,7 @@ A framework-agnostic editor library with two modes over one canonical mdast docu
 
 ## Public entry points
 
-`package.json` exports four subpaths; workspace consumers import TypeScript source directly and `bun run build` emits matching ESM + declarations to `dist/`.
+`package.json` exports four entry points; workspace consumers import TypeScript source directly and `bun run build` emits matching ESM + declarations to `dist/`.
 
 | Subpath                  | Source                    | Responsibility                                                             |
 | ------------------------ | ------------------------- | -------------------------------------------------------------------------- |
@@ -103,7 +103,7 @@ Tests live in `test/`, never in `src/`:
 - `test/helpers/dom.ts` — shared jsdom environment helper for DOM tests.
 - `test/helpers/conversion.ts` — starter schema and fixture loader.
 
-`bun run check` from the repo root runs workspace lint, typecheck, test and build tasks via Turborepo. The `apps/playground` Bun HTML/bundler build plus `packages/e2e` Playwright specs exercise real browser behavior.
+`bun run check` from the repo root runs workspace lint, typecheck, test and build tasks via Turborepo. The `apps/playground` fullstack SSR app plus `packages/e2e` Playwright specs exercise real browser behavior.
 
 ## Known limitations
 
@@ -114,7 +114,7 @@ Tests live in `test/`, never in `src/`:
 - **Sanitized HTML import**: scripts, styles, event handlers and non-allowlisted tags/protocols are stripped. Unsupported safe HTML may be normalized or lost.
 - **HTML/markdown normalization**: markdown/HTML conversion goes through mdast, so some construct normalization can occur; switching formats or modes emits `change` only when normalized content differs.
 - **Initial code mode is asynchronous**: CodeMirror is lazy-loaded; await `editor.ready` (or `setMode`) before expecting code-mode DOM.
-- **jsdom coverage**: jsdom lacks real layout, focus and DOM-selection wiring. CodeMirror/node-view browser focus and selection edge cases are covered by Playwright in `packages/e2e`.
+- **jsdom coverage**: jsdom lacks real layout, focus and DOM-selection wiring. CodeMirror/node-view behavior in a real browser is covered by Playwright in `packages/e2e`.
 
 ## Tooling
 

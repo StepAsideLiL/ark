@@ -17,7 +17,7 @@
 - `src/react/libs/*` holds shared libraries; `cn.ts` configures `cn` plus `cva` from `cva/config` and is exported as `@ark/ui/react/libs/cn`
 - `src/react/style/global.css` is the Tailwind CSS v4 entry with the ARK theme tokens, editor styles and ui-sdk layers, imported by apps as `@ark/ui/react/style/global.css`
 - `cva.config.ts` re-exports the configured `cva`/`cn` from `src/react/libs/cn.ts` for cva tooling
-- `test/*.test.ts(x)` holds Bun tests: SSR tests for every exported wrapper and the `Editor` component in `test/ui.test.tsx`, and jsdom DOM tests in `test/dom/`
+- `test/*.test.ts(x)` holds Bun tests: SSR markup tests for every exported wrapper and the `Editor` component in `test/ui.test.tsx`, and jsdom DOM tests in `test/dom/`; `apps/playground` exercises them through streamed SSR and hydration
 - `docs/architecture.md` explains the package design, public subpaths and styling decisions
 
 ## Rules
@@ -33,6 +33,7 @@
 - Light and dark tokens, the ui-sdk layers and `@ark/editor/style.css` live in `src/react/style/global.css`; keep custom CSS minimal and prefer Tailwind utilities
 - `useTheme` toggles `.dark` and `data-theme` on `<html>` for Tailwind and `@ark/editor` respectively
 - React 19 or newer is required; `react` and `react-dom` are peer dependencies and must stay a single copy across workspace apps
-- Import `@ark/editor` only through its public entries (`@ark/editor`, `@ark/editor/extensions`, `@ark/editor/style.css`); never import from its `src/`
+- Keep every exported component and hook SSR-safe: no browser globals during render, deterministic markup, and browser work inside effects; `test/ui.test.tsx` renders wrappers with `react-dom/server`
+- Import `@ark/editor` only through its public entries (`@ark/editor`, `@ark/editor/code`, `@ark/editor/extensions`, `@ark/editor/style.css`); never import from its `src/`
 - Update `docs/architecture.md` when the public API changes
 - See `docs/architecture.md` for design decisions, root `AGENTS.md` for repo-wide rules and `docs/workflow.md` for workflows

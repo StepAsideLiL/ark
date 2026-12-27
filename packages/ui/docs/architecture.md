@@ -41,7 +41,7 @@ In namespace modules, part wrappers stay module-private and are attached to the 
 ## Custom components and hooks
 
 - `src/react/ui/sidebar.tsx` composes `@ui-sdk/react/dialog` into a shadcn-style left sheet: `Sidebar.Provider`, `Trigger`, `Backdrop`, `Content`, `Header`, `Body`, `Footer`, `Group`, `GroupLabel`, `Title`, `Description` and `Close`. It uses the sidebar tokens and keeps focus trapping, Escape, outside-press dismissal and focus return from ui-sdk.
-- `src/react/ui/tree.tsx` wraps `@ui-sdk/react/tree` as `Tree.Root`, `Item`, `Group`, `ItemLabel` and `ItemIndicator` with sidebar-friendly defaults, and re-exports `TreeItemData` for navigation catalogs. Its indicator starts as a down chevron and rotates 90° counter-clockwise to a right chevron when collapsed.
+- `src/react/ui/tree.tsx` wraps `@ui-sdk/react/tree` as `Tree.Root`, `Item`, `Group`, `ItemLabel` and `ItemIndicator` with sidebar-friendly defaults, and re-exports `TreeItemData` for navigation catalogs. Its indicator is a down chevron when expanded and rotates 90° counter-clockwise to a right chevron when collapsed.
 - `src/react/ui/tooltip.tsx` wraps `@ui-sdk/react/tooltip` as `Tooltip.Root`, `Trigger`, `Content` and `Shortcut` for short hints with platform-formatted keycaps.
 - `src/react/components/editor.tsx` renders the host element for `@ark/editor` and delegates lifecycle management to `useEditor`. The `Editor` component is StrictMode-safe and syncs the editor theme when its `theme` prop changes. `@ark/editor/style.css` is imported by `global.css`.
 - `src/react/hooks/use-editor.ts` creates one editor instance per mount, subscribes to editor events, forwards callbacks through a ref so changing callbacks do not recreate the editor, and destroys it in cleanup.
@@ -59,7 +59,7 @@ In namespace modules, part wrappers stay module-private and are attached to the 
 ```
 
 - `layer.css` declares the `ui-sdk` cascade layer first so app styles win and server-rendered parts stay hidden until hydration.
-- Tailwind v4 scans this package through `@source "../../"` and the consuming app through its normal source detection.
+- Tailwind v4 scans `packages/ui/src` through `@source "../../"` and the consuming app through its normal source detection.
 - `@theme inline` maps the ARK CSS custom properties (`--background`, `--foreground`, `--card`, `--muted`, `--primary`, `--destructive`, `--border`, `--ring`, chart and sidebar tokens, and the `--radius` scale) into Tailwind utilities.
 - `:root` holds the light tokens and `.dark` holds the dark tokens from the ARK theme. Unlayered `:root` rules also map ui-sdk's `--ui-*` tokens to the ARK tokens so the optional `web.css` default look follows the same palette.
 - `@custom-variant dark (&:where(.dark, .dark *));` makes Tailwind's `dark:` variant follow the `.dark` class.
