@@ -36,7 +36,7 @@ import {
 } from "./validation.ts";
 
 const BUILT_IN_SHAPE_KEY = "note";
-const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
+const defaultMigrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
 
 type ShapeRow = typeof shapes.$inferSelect;
 type NoteRow = typeof notes.$inferSelect;
@@ -131,7 +131,7 @@ export function openShapeStore(options: OpenShapeStoreOptions): ShapeStore {
   client.run("PRAGMA foreign_keys = ON");
   const db = drizzle(client);
 
-  migrate(db, { migrationsFolder });
+  migrate(db, { migrationsFolder: options.migrationsFolder ?? defaultMigrationsFolder });
 
   const seedTime = new Date().toISOString();
   db.insert(shapes)

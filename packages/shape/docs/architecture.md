@@ -20,7 +20,7 @@ The public entry point is `src/index.ts`, exposed through the `exports` field in
 
 Consumers import only `@ark/shape`; deep imports into `src/` are not part of the API.
 
-`openShapeStore({ file })` opens a SQLite database, applies pending migrations, seeds the built-in `note` Shape, and returns a `ShapeStore` with:
+`openShapeStore({ file, migrationsFolder? })` opens a SQLite database, applies pending migrations from the package's `drizzle/` folder (or the optional `migrationsFolder` override for bundled servers), seeds the built-in `note` Shape, and returns a `ShapeStore` with:
 
 - Shape operations: `listShapes`, `getShape`, `createShape`, `updateShape`, `deleteShape`
 - Note operations: `createNote`, `getNote`, `updateNote`, `deleteNote`

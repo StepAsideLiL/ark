@@ -105,6 +105,8 @@ export interface UpdateShapeOptions {
 
 export interface OpenShapeStoreOptions {
   file: string;
+  /** Override the Drizzle migrations directory (useful for bundled servers). */
+  migrationsFolder?: string;
 }
 
 export interface ValidationIssue {
