@@ -1,0 +1,26 @@
+{
+  "name": "@ark/shape",
+  "version": "0.0.0",
+  "private": true,
+  "description": "CMS for ARK.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:testing",
+    "drizzle-kit": "^0.31.11",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:"
+  }
+}
