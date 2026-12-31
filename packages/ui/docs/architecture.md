@@ -18,7 +18,7 @@ UI for ARK: a React 19 UI package that combines `@ui-sdk/react` behaviors, Tailw
 | `@ark/ui/react/libs/*`       | `src/react/libs/*.ts`        | Shared libraries (`cn` and configured `cva`)                   |
 | `@ark/ui/react/style/*`      | `src/react/style/*`          | Styles, including the Tailwind entry `global.css`              |
 
-There is no root barrel entry. Only components and parts actually used by apps are exported; `src/react/ui/*` currently includes Button, Toggle, Toolbar, SegmentedControl, Select, Tabs, Sidebar, Tree and Tooltip.
+There is no root barrel entry. Only components and parts actually used by apps are exported; `src/react/ui/*` currently includes Button, Toggle, Toolbar, SegmentedControl, Select, Tabs, Sidebar, Tree, Tooltip, Resizable, Input, Textarea, Checkbox and Dialog.
 
 ## Composition model
 
@@ -43,6 +43,7 @@ In namespace modules, part wrappers stay module-private and are attached to the 
 - `src/react/ui/sidebar.tsx` composes `@ui-sdk/react/dialog` into a shadcn-style left sheet: `Sidebar.Provider`, `Trigger`, `Backdrop`, `Content`, `Header`, `Body`, `Footer`, `Group`, `GroupLabel`, `Title`, `Description` and `Close`. It uses the sidebar tokens and keeps focus trapping, Escape, outside-press dismissal and focus return from ui-sdk.
 - `src/react/ui/tree.tsx` wraps `@ui-sdk/react/tree` as `Tree.Root`, `Item`, `Group`, `ItemLabel` and `ItemIndicator` with sidebar-friendly defaults, and re-exports `TreeItemData` for navigation catalogs. Its indicator is a down chevron when expanded and rotates 90° counter-clockwise to a right chevron when collapsed.
 - `src/react/ui/tooltip.tsx` wraps `@ui-sdk/react/tooltip` as `Tooltip.Root`, `Trigger`, `Content` and `Shortcut` for short hints with platform-formatted keycaps.
+- `src/react/ui/resizable.tsx` wraps `@ui-sdk/react/resizable` as `Resizable.Root`, `Panel` and `Handle` with Tailwind orientation/handle styling; `input.tsx` and `textarea.tsx` wrap their ui-sdk controls; `checkbox.tsx` exposes `Checkbox.Root` and `Checkbox.Indicator`; `dialog.tsx` exposes `Dialog.Root`, `Trigger`, `Backdrop`, `Content`, `Header`, `Footer`, `Title`, `Description` and `Close` as a centered modal composition over ui-sdk Dialog.
 - `src/react/components/editor.tsx` renders the host element for `@ark/editor` and delegates lifecycle management to `useEditor`. The `Editor` component is StrictMode-safe and syncs the editor theme when its `theme` prop changes. `@ark/editor/style.css` is imported by `global.css`.
 - `src/react/hooks/use-editor.ts` creates one editor instance per mount, subscribes to editor events, forwards callbacks through a ref so changing callbacks do not recreate the editor, and destroys it in cleanup.
 - `src/react/hooks/use-theme.ts` owns the `light`/`dark` state and toggles both `.dark` and `data-theme` on `<html>`. `.dark` drives the Tailwind theme tokens; `data-theme` drives `@ark/editor`.
@@ -83,7 +84,7 @@ export const { cva, cx: cn } = defineConfig({ cx: merge });
 ## Testing
 
 - `test/cn.test.ts` checks Tailwind conflict merging and configured `cva` output.
-- `test/ui.test.tsx` renders the exported primitives to static markup with `react-dom/server` to check the composable namespaces, roles, labels, state attributes and merged classes, including the Sidebar dialog parts, Tree navigation/current-page states and Tooltip shortcut hints.
+- `test/ui.test.tsx` renders the exported primitives to static markup with `react-dom/server` to check the composable namespaces, roles, labels, state attributes and merged classes, including the Sidebar and Dialog modal parts, Resizable panes, Input/Textarea/Checkbox controls, Tree navigation/current-page states and Tooltip shortcut hints.
 - `test/dom/editor.test.tsx` runs in jsdom with Bun's test runner: it mounts the `Editor` component under React 19, checks that one `.ark-editor` and `.ProseMirror` mount and that theme changes sync, and verifies `useTheme` toggles `.dark` and `data-theme`.
 - The playground's shell, Pages sidebar, terminal, UI pages, mode switching, code block editing and theme roundtrip are covered by Playwright specs in `packages/e2e/test`.
 

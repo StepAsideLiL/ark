@@ -11,7 +11,7 @@
 ## Layout
 
 - This package has no root barrel; every public entry is a `@ark/ui/react/*` subpath declared in `package.json`
-- `src/react/ui/*` wraps `@ui-sdk/react/*` primitives as styled, composable component namespaces (for example `Select.Root`, `Sidebar.Provider`, `Tree.Root`) and is exported as `@ark/ui/react/ui/*`
+- `src/react/ui/*` wraps `@ui-sdk/react/*` primitives as styled, composable component namespaces (for example `Select.Root`, `Sidebar.Provider`, `Tree.Root`, `Resizable.Root`, `Dialog.Root`, `Checkbox.Root`) and is exported as `@ark/ui/react/ui/*`; single-part wrappers such as `Input` and `Textarea` are also exported there
 - `src/react/components/*` holds custom React components; `editor.tsx` composes `@ark/editor` through `use-editor` and is exported as `@ark/ui/react/components/*`
 - `src/react/hooks/*` holds React hooks (`use-editor`, `use-theme`), exported as `@ark/ui/react/hooks/*`
 - `src/react/libs/*` holds shared libraries; `cn.ts` configures `cn` plus `cva` from `cva/config` and is exported as `@ark/ui/react/libs/cn`

@@ -3,10 +3,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import { Editor } from "../src/react/components/editor.tsx";
 import { Button } from "../src/react/ui/button.tsx";
+import { Checkbox } from "../src/react/ui/checkbox.tsx";
+import { Dialog } from "../src/react/ui/dialog.tsx";
+import { Input } from "../src/react/ui/input.tsx";
+import { Resizable } from "../src/react/ui/resizable.tsx";
 import { SegmentedControl } from "../src/react/ui/segmented-control.tsx";
 import { Select } from "../src/react/ui/select.tsx";
 import { Sidebar } from "../src/react/ui/sidebar.tsx";
 import { Tabs } from "../src/react/ui/tabs.tsx";
+import { Textarea } from "../src/react/ui/textarea.tsx";
 import { Toggle } from "../src/react/ui/toggle.tsx";
 import { Toolbar } from "../src/react/ui/toolbar.tsx";
 import { Tooltip } from "../src/react/ui/tooltip.tsx";
@@ -202,5 +207,76 @@ describe("ui components", () => {
     expect(html).toContain("ARK monorepo playground");
     expect(html).toContain("Packages");
     expect(html).toContain("2 packages");
+  });
+
+  test("Input and Textarea forward native props with styled classes", () => {
+    const inputHtml = renderToStaticMarkup(
+      <Input
+        aria-label="Workspace name"
+        placeholder="my-workspace"
+        defaultValue="notes"
+        type="text"
+      />,
+    );
+    expect(inputHtml).toContain('data-slot="input"');
+    expect(inputHtml).toContain('aria-label="Workspace name"');
+    expect(inputHtml).toContain('placeholder="my-workspace"');
+    expect(inputHtml).toContain("rounded-md");
+
+    const textareaHtml = renderToStaticMarkup(
+      <Textarea aria-label="Markdown body" defaultValue="Hello" />,
+    );
+    expect(textareaHtml).toContain('data-slot="textarea"');
+    expect(textareaHtml).toContain('aria-label="Markdown body"');
+    expect(textareaHtml).toContain("min-h-20");
+  });
+
+  test("Checkbox wraps the sdk root and indicator", () => {
+    const html = renderToStaticMarkup(
+      <Checkbox.Root checked aria-label="Read">
+        <Checkbox.Indicator>✓</Checkbox.Indicator>
+      </Checkbox.Root>,
+    );
+    expect(html).toContain('data-slot="checkbox"');
+    expect(html).toContain('aria-label="Read"');
+    expect(html).toContain('data-slot="checkbox-indicator"');
+  });
+
+  test("Resizable exposes root, panel and handle parts", () => {
+    const html = renderToStaticMarkup(
+      <Resizable.Root orientation="horizontal">
+        <Resizable.Panel defaultSize={30}>Sidebar</Resizable.Panel>
+        <Resizable.Handle aria-label="Resize sidebar" />
+        <Resizable.Panel defaultSize={70}>Editor</Resizable.Panel>
+      </Resizable.Root>,
+    );
+    expect(html).toContain('data-slot="resizable"');
+    expect(html).toContain('data-slot="resizable-panel"');
+    expect(html).toContain('data-slot="resizable-handle"');
+    expect(html).toContain('aria-label="Resize sidebar"');
+    expect(html).toContain("Editor");
+  });
+
+  test("Dialog composes modal content and header/footer parts", () => {
+    const html = renderToStaticMarkup(
+      <Dialog.Root defaultOpen>
+        <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.Backdrop />
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>Create Workspace</Dialog.Title>
+            <Dialog.Description>Choose a directory.</Dialog.Description>
+          </Dialog.Header>
+          <Dialog.Footer>
+            <Dialog.Close>Cancel</Dialog.Close>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    expect(html).toContain('data-slot="dialog-content"');
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain("Create Workspace");
+    expect(html).toContain("Choose a directory.");
+    expect(html).toContain("Cancel");
   });
 });
