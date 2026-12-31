@@ -4,10 +4,11 @@ import { defineConfig } from "oxlint";
 const tailwindEntryPoint = fileURLToPath(
   new URL("packages/ui/src/react/style/global.css", import.meta.url),
 );
+const arkPlugin = fileURLToPath(new URL("oxlint-plugins/ark.mjs", import.meta.url));
 
 export default defineConfig({
   plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "node"],
-  jsPlugins: ["oxlint-tailwindcss"],
+  jsPlugins: ["oxlint-tailwindcss", arkPlugin],
   categories: {
     correctness: "error",
     suspicious: "warn",
@@ -36,6 +37,10 @@ export default defineConfig({
     ],
     "typescript/no-explicit-any": "warn",
     "unicorn/prefer-node-protocol": "error",
+    "unicorn/no-array-sort": "off",
+    "ark/no-array-sort": "error",
+    "eslint/no-await-in-loop": "off",
+    "ark/no-await-in-loop": "error",
     "tailwindcss/enforce-canonical": "warn",
     "tailwindcss/no-conflicting-classes": "error",
     // Non-Tailwind marker class on the Editor host.
