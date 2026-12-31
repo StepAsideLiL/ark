@@ -39,6 +39,7 @@ if (!desktopChrome) {
 
 export default defineConfig({
   testDir: "./test",
+  testIgnore: /webapp\.spec\.ts/,
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,

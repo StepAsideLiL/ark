@@ -9,6 +9,7 @@
     "report": "playwright show-report",
     "test": "playwright test",
     "test:e2e": "playwright test",
+    "test:e2e:webapp": "playwright test -c playwright.webapp.config.ts",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit -p tsconfig.json"
