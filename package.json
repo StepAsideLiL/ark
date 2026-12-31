@@ -71,6 +71,7 @@
     "build": "turbo run build",
     "check": "bun run turbo run lint && bun run turbo run typecheck build && bun run turbo run test",
     "dev:playground": "bun apps/playground/server.ts",
+    "dev:webapp": "bun apps/webapp/src/cli.ts --no-open",
     "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",

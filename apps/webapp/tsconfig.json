@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    "jsx": "react-jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "src",
+    "test",
+    "server.ts",
+    "ssr-server.tsx",
+    "build.ts",
+    "oxlint.config.ts",
+    "oxfmt.config.ts"
+  ]
+}

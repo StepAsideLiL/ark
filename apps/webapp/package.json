@@ -1,0 +1,33 @@
+{
+  "name": "@ark/webapp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ARK web application.",
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "dev": "bun --cwd ../.. apps/webapp/src/cli.ts --no-open",
+    "lint": "oxlint --fix && oxfmt --write && oxlint && oxfmt --check",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ark/core": "workspace:*",
+    "@ark/editor": "workspace:*",
+    "@ark/ui": "workspace:*",
+    "@orpc/client": "^2.0.1",
+    "@orpc/server": "^2.0.1",
+    "react": "catalog:playground",
+    "react-dom": "catalog:playground"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:testing",
+    "@types/react": "catalog:playground",
+    "@types/react-dom": "catalog:playground",
+    "bun-plugin-tailwind": "catalog:playground",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tailwindcss": "catalog:playground",
+    "typescript": "catalog:"
+  }
+}
