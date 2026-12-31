@@ -2,6 +2,9 @@
 
 ARK is an agentic workspace for learning, coding and building. It is a Bun, TypeScript and Turborepo monorepo that optimizes for two audiences at once:
 
+- **Apps**: `@ark/webapp` (`apps/webapp`) is the persistent ARK Workspace app — a CLI (`ark`) that serves a Bun fullstack SSR workbench backed by `@ark/core`; `@ark/playground` remains the package/component showcase.
+- **Core**: `@ark/core` (`packages/core`) owns the OS Config Workspace Registry, per-Workspace `<workspace>/.ark/shape.db` Shape stores and the transport-agnostic oRPC + Zod contract; see ADR 0006 and ADR 0007. Library packages stay framework-agnostic and are consumed through their public entries.
+
 - **Humans** get fast tooling, clear conventions and one command that verifies workspace tasks.
 - **Agents** get explicit, local instructions: a root `AGENTS.md`, package/app `AGENTS.md` files, the package generator and OpenCode commands.
 

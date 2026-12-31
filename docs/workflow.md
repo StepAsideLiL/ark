@@ -21,7 +21,7 @@ bun run check
 
 Use the commands in [AGENTS.md#commands](../AGENTS.md#commands) from the repository root. Inside a workspace you can also run its scripts directly, for example `bun run test` in a package directory. For the Windows dev-server shutdown caveat, see [apps/playground/AGENTS.md](../apps/playground/AGENTS.md).
 
-For a production preview of a built Bun web app, start the bundled server with `NODE_ENV=production` from the app directory or repo root, for example `NODE_ENV=production bun apps/playground/dist/server.js`. The server switches to its bundle directory so Bun's HTML manifest paths resolve.
+For a production preview of a built Bun web app, start the bundled server with `NODE_ENV=production` from the app directory or repo root, for example `NODE_ENV=production bun apps/playground/dist/server.js`. The server switches to its bundle directory so Bun's HTML manifest paths resolve. The persistent webapp builds a single-file executable instead: `bun run --filter @ark/webapp build` produces `apps/webapp/dist/ark` (or `ark.exe` on Windows), which runs the `ark` server directly from any working directory; in development use `bun run dev:webapp` or `bun apps/webapp/src/cli.ts --no-open`.
 
 `bun run check` runs workspace tasks only. It does not run the root `tsc` check or root Oxlint/Oxfmt over root configs, docs and scripts; run `bun run lint` and `bun run typecheck` when those change or when you want a full-repo check.
 
